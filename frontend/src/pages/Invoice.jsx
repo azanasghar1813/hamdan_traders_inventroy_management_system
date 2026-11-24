@@ -462,7 +462,7 @@ const Invoice = () => {
               Thank you for your business.
             </p>
             <p style={{ fontSize: '10px', fontWeight: 'bold', color: '#4b5563', margin: 0 }}>
-              -- Powered By: www.corevex.tech --
+              -- Powered By: azanasghar.me --
             </p>
           </div>
         </div>
