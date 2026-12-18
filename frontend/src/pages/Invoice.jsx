@@ -363,50 +363,50 @@ const Invoice = () => {
             <GoldDivider />
 
             {/* Contact Line */}
-            <div className="text-center text-[12px] font-semibold tracking-wide text-gray-100 py-0.5">
+            <div className="text-center text-[13px] font-semibold tracking-wide text-gray-100 py-0.5">
               ☎ 0300-2970372 &nbsp;•&nbsp; Delivery Available
             </div>
 
             <GoldDivider />
 
             {/* Metadata Rows */}
-            <div className="space-y-2 text-[12.5px] my-3">
+            <div className="space-y-2 text-[14px] my-3">
               <div className="flex items-start">
-                <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Invoice #</span>
+                <span className="w-26 shrink-0 font-medium" style={{ color: '#c9a959' }}>Invoice #</span>
                 <span className="font-semibold text-gray-100">{invoiceNumber}</span>
               </div>
               <div className="flex items-start">
-                <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Date</span>
+                <span className="w-26 shrink-0 font-medium" style={{ color: '#c9a959' }}>Date</span>
                 <span className="font-semibold text-gray-100">{format(new Date(data.date), 'dd/MM/yyyy')}</span>
               </div>
               <div className="flex items-start">
-                <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Time</span>
+                <span className="w-26 shrink-0 font-medium" style={{ color: '#c9a959' }}>Time</span>
                 <span className="font-semibold text-gray-100">{format(new Date(data.date), 'hh:mm a')}</span>
               </div>
               {isSale && data.category && (
                 <div className="flex items-start">
-                  <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Category</span>
+                  <span className="w-26 shrink-0 font-medium" style={{ color: '#c9a959' }}>Category</span>
                   <span className="font-semibold text-gray-100">{data.category}</span>
                 </div>
               )}
               {partyName && (
                 <>
                   <div className="flex items-start">
-                    <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>
+                    <span className="w-26 shrink-0 font-medium" style={{ color: '#c9a959' }}>
                       {isSale ? 'Customer' : 'Supplier'}
                     </span>
                     <span className="font-semibold text-gray-100 break-words">{partyName}</span>
                   </div>
                   {partyPhone && (
                     <div className="flex items-start">
-                      <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Phone</span>
+                      <span className="w-26 shrink-0 font-medium" style={{ color: '#c9a959' }}>Phone</span>
                       <span className="font-semibold text-gray-100">{partyPhone}</span>
                     </div>
                   )}
                   {partyAddress && (
                     <div className="flex items-start">
-                      <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Address</span>
-                      <span className="font-medium text-gray-200 text-[11.5px] break-words">{partyAddress}</span>
+                      <span className="w-26 shrink-0 font-medium" style={{ color: '#c9a959' }}>Address</span>
+                      <span className="font-medium text-gray-200 text-[13px] break-words">{partyAddress}</span>
                     </div>
                   )}
                 </>
@@ -420,25 +420,25 @@ const Invoice = () => {
               <thead>
                 <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.28)' }}>
                   <th
-                    className="pb-2 text-left text-[10.5px] font-bold uppercase tracking-wider"
+                    className="pb-2 text-left text-[11.5px] font-bold uppercase tracking-wider"
                     style={{ width: '44%', color: '#c9a959' }}
                   >
                     Item
                   </th>
                   <th
-                    className="pb-2 text-center text-[10.5px] font-bold uppercase tracking-wider"
+                    className="pb-2 text-center text-[11.5px] font-bold uppercase tracking-wider"
                     style={{ width: '16%', color: '#c9a959' }}
                   >
                     Rate
                   </th>
                   <th
-                    className="pb-2 text-center text-[10.5px] font-bold uppercase tracking-wider"
+                    className="pb-2 text-center text-[11.5px] font-bold uppercase tracking-wider"
                     style={{ width: '14%', color: '#c9a959' }}
                   >
                     Qty
                   </th>
                   <th
-                    className="pb-2 text-right text-[10.5px] font-bold uppercase tracking-wider"
+                    className="pb-2 text-right text-[11.5px] font-bold uppercase tracking-wider"
                     style={{ width: '26%', color: '#c9a959' }}
                   >
                     Amount
@@ -454,16 +454,16 @@ const Invoice = () => {
                       key={index}
                       style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}
                     >
-                      <td className="py-2.5 pr-1 text-left text-[12.5px] font-semibold text-gray-100 break-words align-top">
+                      <td className="py-2.5 pr-1 text-left text-[14px] font-semibold text-gray-100 break-words align-top">
                         {item.productId?.name || 'Unknown Product'}
                       </td>
-                      <td className="py-2.5 text-center text-[12.5px] text-gray-200 align-top">
+                      <td className="py-2.5 text-center text-[13.5px] text-gray-200 align-top">
                         {Number(price || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 text-center text-[12.5px] text-gray-200 align-top">
+                      <td className="py-2.5 text-center text-[13.5px] text-gray-200 align-top">
                         {item.quantity}
                       </td>
-                      <td className="py-2.5 text-right text-[12.5px] font-semibold text-gray-100 align-top whitespace-nowrap">
+                      <td className="py-2.5 text-right text-[14px] font-semibold text-gray-100 align-top whitespace-nowrap">
                         Rs. {Number(total || 0).toLocaleString()}
                       </td>
                     </tr>
@@ -473,7 +473,7 @@ const Invoice = () => {
             </table>
 
             {/* Summary Rows */}
-            <div className="space-y-1.5 text-[12.5px] mt-3 mb-4">
+            <div className="space-y-1.5 text-[14px] mt-3 mb-4">
               <div className="flex justify-between items-center text-gray-300">
                 <span>Subtotal</span>
                 <span className="font-semibold text-gray-100">Rs. {Number(data.subtotal || 0).toLocaleString()}</span>
@@ -502,9 +502,9 @@ const Invoice = () => {
                 color: '#141416',
               }}
             >
-              <span className="text-[11.5px] font-bold uppercase tracking-[0.2em]">TOTAL</span>
+              <span className="text-[12.5px] font-bold uppercase tracking-[0.2em]">TOTAL</span>
               <span
-                className="text-[20px] font-bold leading-none"
+                className="text-[22px] font-bold leading-none"
                 style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
               >
                 Rs. {Number(data.grandTotal || 0).toLocaleString()}
@@ -514,7 +514,7 @@ const Invoice = () => {
             {/* Status Pill */}
             <div className="flex justify-center mb-5">
               <span
-                className="px-5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-[0.2em] border"
+                className="px-5 py-1 rounded-full text-[11.5px] font-bold uppercase tracking-[0.2em] border"
                 style={statusStyle}
               >
                 {statusUpper}
@@ -526,10 +526,10 @@ const Invoice = () => {
               className="text-center space-y-1 pb-4"
               style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
             >
-              <p className="text-[12.5px] font-bold italic text-white">
+              <p className="text-[14px] font-bold italic text-white">
                 Behtareen Taste, Hamesha Aapke Sath!
               </p>
-              <p className="text-[11.5px] text-gray-300">
+              <p className="text-[12.5px] text-gray-300">
                 Thank you for your business.
               </p>
             </div>

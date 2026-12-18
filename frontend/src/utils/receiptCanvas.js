@@ -174,9 +174,9 @@ export async function renderReceiptPngBlob({
     if (partyAddress) metaRows.push({ label: 'Address', value: partyAddress });
   }
 
-  const META_LABEL_W = 96;
+  const META_LABEL_W = 102;
   const META_VALUE_MAX_W = INNER_W - META_LABEL_W;
-  mCtx.font = `600 12.5px ${FONT_SANS}`;
+  mCtx.font = `600 14px ${FONT_SANS}`;
   const preparedMeta = metaRows.map((row) => ({
     label: row.label,
     lines: wrapText(mCtx, row.value, META_VALUE_MAX_W),
@@ -185,10 +185,10 @@ export async function renderReceiptPngBlob({
   // Prepare items
   const COL_ITEM_W = Math.floor(INNER_W * 0.44);
   const COL_RATE_X = PAD_X + Math.floor(INNER_W * 0.56);
-  const COL_QTY_X = PAD_X + Math.floor(INNER_W * 0.72);
+  const COL_QTY_X = PAD_X + Math.floor(INNER_W * 0.71);
   const COL_AMT_X = W - PAD_X;
 
-  mCtx.font = `600 12.5px ${FONT_SANS}`;
+  mCtx.font = `600 14px ${FONT_SANS}`;
   const preparedItems = (data.items || []).map((item) => {
     const price = isSale ? item.price : item.cost;
     const total = (price || 0) * item.quantity;
@@ -236,25 +236,25 @@ export async function renderReceiptPngBlob({
   y += 14; // gap before metadata
 
   for (const row of preparedMeta) {
-    y += row.lines.length * 17 + 7;
+    y += row.lines.length * 19 + 8;
   }
 
   y += 10; // gap before divider 3
   y += 18; // gap before table header
-  y += 24; // table header + border
+  y += 26; // table header + border
 
   for (const item of preparedItems) {
-    y += Math.max(1, item.nameLines.length) * 16 + 18;
+    y += Math.max(1, item.nameLines.length) * 18 + 19;
   }
 
   y += 12; // gap before summary
-  y += summaryRows.length * 23;
+  y += summaryRows.length * 25;
   y += 10; // gap before TOTAL bar
-  y += 48; // TOTAL bar height
+  y += 50; // TOTAL bar height
   y += 18; // gap before status pill
-  y += 28; // status pill height
+  y += 30; // status pill height
   y += 22; // gap before footer
-  y += 38; // 2 footer lines
+  y += 42; // 2 footer lines
   y += 14; // gap before QR banner
   y += 66; // QR gold banner height
   y += 18; // bottom padding
@@ -301,7 +301,7 @@ export async function renderReceiptPngBlob({
 
   // 4. Contact strip
   ctx.fillStyle = '#f3f4f6';
-  ctx.font = `600 12px ${FONT_SANS}`;
+  ctx.font = `600 13px ${FONT_SANS}`;
   ctx.textAlign = 'center';
   ctx.fillText('☎ 0300-2970372   •   Delivery Available', W / 2, curY);
   curY += 24;
@@ -314,15 +314,15 @@ export async function renderReceiptPngBlob({
   for (const row of preparedMeta) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#c9a959';
-    ctx.font = `500 12.5px ${FONT_SANS}`;
+    ctx.font = `500 14px ${FONT_SANS}`;
     ctx.fillText(row.label, PAD_X, curY);
 
     ctx.fillStyle = '#f3f4f6';
-    ctx.font = `600 12.5px ${FONT_SANS}`;
+    ctx.font = `600 14px ${FONT_SANS}`;
     row.lines.forEach((line, idx) => {
-      ctx.fillText(line, PAD_X + META_LABEL_W, curY + idx * 17);
+      ctx.fillText(line, PAD_X + META_LABEL_W, curY + idx * 19);
     });
-    curY += row.lines.length * 17 + 7;
+    curY += row.lines.length * 19 + 8;
   }
 
   curY += 6;
@@ -332,13 +332,13 @@ export async function renderReceiptPngBlob({
 
   // 6. Items table header
   ctx.fillStyle = '#c9a959';
-  ctx.font = `700 10.5px ${FONT_SANS}`;
+  ctx.font = `700 11.5px ${FONT_SANS}`;
   drawSpacedText(ctx, 'ITEM', PAD_X, curY, 1.2, 'left');
   drawSpacedText(ctx, 'RATE', COL_RATE_X, curY, 1.2, 'center');
   drawSpacedText(ctx, 'QTY', COL_QTY_X, curY, 1.2, 'center');
   drawSpacedText(ctx, 'AMOUNT', COL_AMT_X, curY, 1.2, 'right');
 
-  curY += 12;
+  curY += 13;
   ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -346,27 +346,27 @@ export async function renderReceiptPngBlob({
   ctx.lineTo(W - PAD_X, curY);
   ctx.stroke();
 
-  curY += 15;
+  curY += 16;
 
   // 7. Items rows
   for (const item of preparedItems) {
     ctx.fillStyle = '#f3f4f6';
-    ctx.font = `600 12.5px ${FONT_SANS}`;
+    ctx.font = `600 14px ${FONT_SANS}`;
     ctx.textAlign = 'left';
     item.nameLines.forEach((line, idx) => {
-      ctx.fillText(line, PAD_X, curY + idx * 16);
+      ctx.fillText(line, PAD_X, curY + idx * 18);
     });
 
     ctx.textAlign = 'center';
-    ctx.font = `500 12.5px ${FONT_SANS}`;
+    ctx.font = `500 13.5px ${FONT_SANS}`;
     ctx.fillText(item.rate, COL_RATE_X, curY);
     ctx.fillText(item.qty, COL_QTY_X, curY);
 
     ctx.textAlign = 'right';
-    ctx.font = `600 12.5px ${FONT_SANS}`;
+    ctx.font = `600 14px ${FONT_SANS}`;
     ctx.fillText(item.amount, COL_AMT_X, curY);
 
-    const rowHeight = Math.max(1, item.nameLines.length) * 16;
+    const rowHeight = Math.max(1, item.nameLines.length) * 18;
     curY += rowHeight + 8;
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
@@ -376,7 +376,7 @@ export async function renderReceiptPngBlob({
     ctx.lineTo(W - PAD_X, curY);
     ctx.stroke();
 
-    curY += 12;
+    curY += 13;
   }
 
   curY += 4;
@@ -385,20 +385,20 @@ export async function renderReceiptPngBlob({
   for (const row of summaryRows) {
     ctx.textAlign = 'left';
     ctx.fillStyle = row.bold ? '#ffffff' : '#d1d5db';
-    ctx.font = `${row.bold ? 700 : 500} 12.5px ${FONT_SANS}`;
+    ctx.font = `${row.bold ? 700 : 500} 14px ${FONT_SANS}`;
     ctx.fillText(row.label, PAD_X, curY);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = row.bold ? '#ffffff' : '#f3f4f6';
-    ctx.font = `${row.bold ? 700 : 600} 12.5px ${FONT_SANS}`;
+    ctx.font = `${row.bold ? 700 : 600} 14px ${FONT_SANS}`;
     ctx.fillText(row.value, W - PAD_X, curY);
-    curY += 23;
+    curY += 25;
   }
 
   curY += 6;
 
   // 9. Highlighted TOTAL pill bar
-  const barH = 48;
+  const barH = 50;
   const goldGrad = ctx.createLinearGradient(PAD_X, curY, W - PAD_X, curY);
   goldGrad.addColorStop(0, '#e2be47');
   goldGrad.addColorStop(1, '#c79c29');
@@ -408,11 +408,11 @@ export async function renderReceiptPngBlob({
 
   const barCenterY = curY + barH / 2;
   ctx.fillStyle = '#141416';
-  ctx.font = `700 11.5px ${FONT_SANS}`;
+  ctx.font = `700 12.5px ${FONT_SANS}`;
   drawSpacedText(ctx, 'TOTAL', PAD_X + 16, barCenterY, 2.2, 'left');
 
   ctx.textAlign = 'right';
-  ctx.font = `700 20px ${FONT_SERIF}`;
+  ctx.font = `700 22px ${FONT_SERIF}`;
   ctx.fillText(`Rs. ${Number(data.grandTotal || 0).toLocaleString()}`, W - PAD_X - 16, barCenterY);
 
   curY += barH + 22;
@@ -426,21 +426,21 @@ export async function renderReceiptPngBlob({
       ? { text: '#fbbf24', border: 'rgba(251, 191, 36, 0.7)', bg: 'rgba(245, 158, 11, 0.1)' }
       : { text: '#f87171', border: 'rgba(248, 113, 113, 0.7)', bg: 'rgba(239, 68, 68, 0.08)' };
 
-  const pillW = statusUpper === 'PARTIAL' ? 112 : 100;
-  const pillH = 28;
+  const pillW = statusUpper === 'PARTIAL' ? 116 : 104;
+  const pillH = 30;
   const pillX = (W - pillW) / 2;
 
   ctx.fillStyle = statusColors.bg;
-  drawRoundedRect(ctx, pillX, curY, pillW, pillH, 14);
+  drawRoundedRect(ctx, pillX, curY, pillW, pillH, 15);
   ctx.fill();
 
   ctx.strokeStyle = statusColors.border;
   ctx.lineWidth = 1;
-  drawRoundedRect(ctx, pillX, curY, pillW, pillH, 14);
+  drawRoundedRect(ctx, pillX, curY, pillW, pillH, 15);
   ctx.stroke();
 
   ctx.fillStyle = statusColors.text;
-  ctx.font = `700 10.5px ${FONT_SANS}`;
+  ctx.font = `700 11.5px ${FONT_SANS}`;
   drawSpacedText(ctx, statusUpper, W / 2, curY + pillH / 2 + 0.5, 2.2, 'center');
 
   curY += pillH + 26;
@@ -448,12 +448,12 @@ export async function renderReceiptPngBlob({
   // 11. Footer
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
-  ctx.font = `italic 700 12.5px ${FONT_SERIF}`;
+  ctx.font = `italic 700 14px ${FONT_SERIF}`;
   ctx.fillText('Behtareen Taste, Hamesha Aapke Sath!', W / 2, curY);
-  curY += 18;
+  curY += 20;
 
   ctx.fillStyle = '#d1d5db';
-  ctx.font = `400 11.5px ${FONT_SERIF}`;
+  ctx.font = `400 12.5px ${FONT_SERIF}`;
   ctx.fillText('Thank you for your business.', W / 2, curY);
   curY += 24;
 
