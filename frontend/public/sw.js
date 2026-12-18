@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamdan-traders-v3';
+const CACHE_NAME = 'hamdan-traders-v4';
 const ASSETS_TO_CACHE = [
   '/logo.png',
   '/manifest.json'
