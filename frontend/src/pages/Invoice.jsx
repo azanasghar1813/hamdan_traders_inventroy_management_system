@@ -339,7 +339,7 @@ const Invoice = () => {
           className="mx-auto rounded-[18px] p-2.5 shadow-2xl"
           style={{
             width: '100%',
-            maxWidth: '380px',
+            maxWidth: '420px',
             background: 'linear-gradient(180deg, #18181b 0%, #141416 50%, #111113 100%)',
             fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           }}

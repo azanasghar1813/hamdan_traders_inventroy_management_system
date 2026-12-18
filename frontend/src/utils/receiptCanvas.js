@@ -150,7 +150,7 @@ export async function renderReceiptPngBlob({
 }) {
   const logoImg = await preloadReceiptLogo();
 
-  const W = 380;
+  const W = 420;
   const SCALE = 2;
   const PAD_X = 26;
   const INNER_W = W - PAD_X * 2;
@@ -224,7 +224,7 @@ export async function renderReceiptPngBlob({
   });
 
   // Compute total height dynamically
-  const logoW = 248;
+  const logoW = 260;
   const logoH = logoImg ? Math.round((logoImg.height / logoImg.width) * logoW) : 140;
 
   let y = 24;
