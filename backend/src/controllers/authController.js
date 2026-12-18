@@ -86,12 +86,68 @@ const loginUser = async (req, res) => {
   }
 };
 
+// @desc    Auth user via 4-digit PIN & get token
+// @route   POST /api/auth/pin-login
+// @access  Public
+const pinLoginUser = async (req, res) => {
+  try {
+    const { pin, email } = req.body;
+    const pinStr = String(pin || '').trim();
+
+    if (!/^\d{4,6}$/.test(pinStr)) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid 4-digit PIN' });
+    }
+
+    let matchedUser = null;
+
+    if (email) {
+      const user = await User.findOne({ email, isActive: true });
+      if (user && (await user.matchPin(pinStr))) {
+        matchedUser = user;
+      }
+    } else {
+      const usersWithPin = await User.find({ isActive: true, pin: { $ne: null } });
+      for (const candidate of usersWithPin) {
+        if (await candidate.matchPin(pinStr)) {
+          matchedUser = candidate;
+          break;
+        }
+      }
+
+      // Bootstrap default PIN (0300) for primary active ADMIN if no user has a custom PIN set yet
+      if (!matchedUser && usersWithPin.length === 0) {
+        const defaultPin = process.env.DEFAULT_LOGIN_PIN || '0300';
+        if (pinStr === defaultPin) {
+          matchedUser = await User.findOne({ isActive: true, role: 'ADMIN' }).sort({ createdAt: 1 });
+        }
+      }
+    }
+
+    if (!matchedUser) {
+      return res.status(401).json({ success: false, message: 'Invalid PIN' });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        _id: matchedUser._id,
+        name: matchedUser.name,
+        email: matchedUser.email,
+        role: matchedUser.role,
+        token: generateToken(matchedUser._id)
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // @desc    Get user profile
 // @route   GET /api/auth/me
 // @access  Private
 const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select('-password');
+    const user = await User.findById(req.user._id).select('-password -pin');
     res.json({ success: true, data: user });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -101,5 +157,6 @@ const getMe = async (req, res) => {
 module.exports = {
   registerUser,
   loginUser,
+  pinLoginUser,
   getMe
 };

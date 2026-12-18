@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const rateLimit = require('express-rate-limit');
-const { loginUser, registerUser, getMe } = require('../controllers/authController');
+const { loginUser, pinLoginUser, registerUser, getMe } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 
 // Throttling for login: 10 attempts per 15 minutes per IP
@@ -25,6 +25,7 @@ const optionalProtect = async (req, res, next) => {
 };
 
 router.post('/login', loginLimiter, loginUser);
+router.post('/pin-login', loginLimiter, pinLoginUser);
 router.post('/register', optionalProtect, registerUser);
 router.get('/me', protect, getMe);
 

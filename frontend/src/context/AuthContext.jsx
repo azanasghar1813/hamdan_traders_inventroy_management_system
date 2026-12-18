@@ -55,29 +55,42 @@ export const AuthProvider = ({ children }) => {
     verifyUser();
   }, [logout]);
 
+  const saveSession = useCallback((userData) => {
+    const userInfo = {
+      _id: userData._id,
+      name: userData.name,
+      email: userData.email,
+      role: userData.role,
+      token: userData.token
+    };
+
+    localStorage.setItem('userInfo', JSON.stringify(userInfo));
+    api.defaults.headers.common['Authorization'] = `Bearer ${userData.token}`;
+    setUser(userInfo);
+  }, []);
+
   const login = async (email, password) => {
     try {
       const { data } = await api.post('/auth/login', { email, password });
-      
-      const userInfo = {
-        _id: data.data._id,
-        name: data.data.name,
-        email: data.data.email,
-        role: data.data.role,
-        token: data.data.token
-      };
-
-      localStorage.setItem('userInfo', JSON.stringify(userInfo));
-      api.defaults.headers.common['Authorization'] = `Bearer ${data.data.token}`;
-      setUser(userInfo);
+      saveSession(data.data);
       return { success: true };
     } catch (error) {
       return { success: false, message: error.response?.data?.message || 'Login failed' };
     }
   };
 
+  const loginWithPin = async (pin) => {
+    try {
+      const { data } = await api.post('/auth/pin-login', { pin });
+      saveSession(data.data);
+      return { success: true };
+    } catch (error) {
+      return { success: false, message: error.response?.data?.message || 'Invalid PIN' };
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, loginWithPin, logout, loading }}>
       {loading ? (
         <div className="flex h-screen items-center justify-center bg-gray-50">
           <div className="flex flex-col items-center">
