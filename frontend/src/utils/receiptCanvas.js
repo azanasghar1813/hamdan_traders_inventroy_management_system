@@ -256,7 +256,7 @@ export async function renderReceiptPngBlob({
   y += 22; // gap before footer
   y += 38; // 2 footer lines
   y += 14; // gap before QR banner
-  y += 84; // QR gold banner height
+  y += 66; // QR gold banner height
   y += 18; // bottom padding
 
   const H = y;
@@ -458,7 +458,7 @@ export async function renderReceiptPngBlob({
   curY += 24;
 
   // 12. Portfolio QR Gold Banner
-  const qrBannerH = 84;
+  const qrBannerH = 66;
   const qrBannerGrad = ctx.createLinearGradient(PAD_X, curY, W - PAD_X, curY);
   qrBannerGrad.addColorStop(0, '#dcb842');
   qrBannerGrad.addColorStop(1, '#c49727');
@@ -467,8 +467,8 @@ export async function renderReceiptPngBlob({
   ctx.fill();
 
   // White QR box on left
-  const qrBoxSize = 60;
-  const qrBoxX = PAD_X + 10;
+  const qrBoxSize = 54;
+  const qrBoxX = PAD_X + 6;
   const qrBoxY = curY + (qrBannerH - qrBoxSize) / 2;
   ctx.fillStyle = '#ffffff';
   drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 7);
@@ -477,7 +477,7 @@ export async function renderReceiptPngBlob({
   // Draw crisp QR modules
   const qrSize = PORTFOLIO_QR.modules.size;
   const qrData = PORTFOLIO_QR.modules.data;
-  const qrPad = 5;
+  const qrPad = 4;
   const cellSize = (qrBoxSize - qrPad * 2) / qrSize;
   ctx.fillStyle = '#111113';
   for (let r = 0; r < qrSize; r++) {
@@ -494,23 +494,23 @@ export async function renderReceiptPngBlob({
   }
 
   // Right-side text inside QR Banner
-  const textX = qrBoxX + qrBoxSize + 14;
+  const textX = qrBoxX + qrBoxSize + 12;
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(20, 20, 22, 0.82)';
-  ctx.font = `700 9px ${FONT_SANS}`;
-  drawSpacedText(ctx, 'POWERED BY', textX, curY + 18, 1.4, 'left');
+  ctx.font = `700 8.5px ${FONT_SANS}`;
+  drawSpacedText(ctx, 'POWERED BY', textX, curY + 12, 1.3, 'left');
 
   ctx.fillStyle = '#141416';
-  ctx.font = `800 16.5px ${FONT_SANS}`;
-  ctx.fillText('azanasghar.me', textX, curY + 35);
+  ctx.font = `800 15.5px ${FONT_SANS}`;
+  ctx.fillText('azanasghar.me', textX, curY + 26);
 
   ctx.fillStyle = 'rgba(20, 20, 22, 0.88)';
-  ctx.font = `600 10px ${FONT_SANS}`;
-  ctx.fillText('Apna software banwayein — scan karein', textX, curY + 52);
+  ctx.font = `600 9.5px ${FONT_SANS}`;
+  ctx.fillText('Apna software banwayein — scan karein', textX, curY + 41);
 
   ctx.fillStyle = '#141416';
-  ctx.font = `700 11px ${FONT_SANS}`;
-  ctx.fillText('☎ 0342-7066034', textX, curY + 68);
+  ctx.font = `700 10.5px ${FONT_SANS}`;
+  ctx.fillText('☎ 0342-7066034', textX, curY + 54);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {

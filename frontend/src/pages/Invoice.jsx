@@ -539,14 +539,14 @@ const Invoice = () => {
               href="https://azanasghar.me"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-[10px] p-2.5 flex items-center gap-3.5 no-underline transition-opacity hover:opacity-95"
+              className="rounded-[10px] p-1.5 flex items-center gap-3 no-underline transition-opacity hover:opacity-95"
               style={{
                 background: 'linear-gradient(90deg, #dcb842 0%, #c49727 100%)',
                 color: '#141416',
                 fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
               }}
             >
-              <div className="bg-white rounded-[7px] p-1.5 shrink-0 flex items-center justify-center w-[60px] h-[60px]">
+              <div className="bg-white rounded-[7px] p-1 shrink-0 flex items-center justify-center w-[54px] h-[54px]">
                 <svg
                   viewBox={`0 0 ${PORTFOLIO_QR_SIZE} ${PORTFOLIO_QR_SIZE}`}
                   className="w-full h-full"
@@ -556,18 +556,18 @@ const Invoice = () => {
                   <path d={PORTFOLIO_QR_PATH} fill="#111113" />
                 </svg>
               </div>
-              <div className="min-w-0 text-left leading-tight">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] opacity-80 mb-0.5">
+              <div className="min-w-0 text-left leading-none">
+                <p className="text-[8.5px] font-bold uppercase tracking-[0.13em] opacity-80">
                   POWERED BY
                 </p>
-                <p className="text-[16px] font-extrabold tracking-tight text-[#141416] truncate">
+                <p className="text-[15.5px] font-extrabold tracking-tight text-[#141416] truncate mt-0.5">
                   azanasghar.me
                 </p>
-                <p className="text-[10px] font-semibold opacity-90 mt-0.5">
+                <p className="text-[9.5px] font-semibold opacity-90 mt-0.5">
                   Apna software banwayein — scan karein
                 </p>
-                <p className="text-[11px] font-bold text-[#141416] mt-1 flex items-center gap-1">
-                  <FiPhone className="w-3 h-3 shrink-0" />
+                <p className="text-[10.5px] font-bold text-[#141416] mt-0.5 flex items-center gap-1">
+                  <FiPhone className="w-2.5 h-2.5 shrink-0" />
                   <span>0342-7066034</span>
                 </p>
               </div>
