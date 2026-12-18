@@ -1,10 +1,47 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
-import { FiPrinter, FiArrowLeft, FiShare2, FiEdit2, FiCopy, FiCheck, FiX, FiDownload } from 'react-icons/fi';
+import { FiPrinter, FiArrowLeft, FiShare2, FiEdit2, FiCopy, FiCheck, FiX, FiDownload, FiPhone } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { format } from 'date-fns';
-import html2canvas from 'html2canvas-pro';
+import QRCode from 'qrcode';
+import { preloadReceiptLogo, renderReceiptPngBlob } from '../utils/receiptCanvas';
+
+const PORTFOLIO_QR = QRCode.create('https://azanasghar.me', { errorCorrectionLevel: 'M' });
+const PORTFOLIO_QR_SIZE = PORTFOLIO_QR.modules.size;
+const PORTFOLIO_QR_PATH = (() => {
+  const data = PORTFOLIO_QR.modules.data;
+  let d = '';
+  for (let r = 0; r < PORTFOLIO_QR_SIZE; r++) {
+    for (let c = 0; c < PORTFOLIO_QR_SIZE; c++) {
+      if (data[r * PORTFOLIO_QR_SIZE + c]) {
+        d += `M${c},${r}h1v1h-1z`;
+      }
+    }
+  }
+  return d;
+})();
+
+const GoldDivider = () => (
+  <div className="flex items-center justify-center my-3.5 px-1">
+    <div
+      className="flex-1 h-px"
+      style={{
+        background: 'linear-gradient(90deg, rgba(212,175,55,0.04) 0%, rgba(212,175,55,0.65) 100%)',
+      }}
+    />
+    <div
+      className="mx-2.5 w-1.5 h-1.5 rotate-45 shrink-0"
+      style={{ backgroundColor: '#d4af37' }}
+    />
+    <div
+      className="flex-1 h-px"
+      style={{
+        background: 'linear-gradient(90deg, rgba(212,175,55,0.65) 0%, rgba(212,175,55,0.04) 100%)',
+      }}
+    />
+  </div>
+);
 
 const Invoice = () => {
   const { id } = useParams();
@@ -20,6 +57,13 @@ const Invoice = () => {
   const [previewImage, setPreviewImage] = useState(null);
   const [previewBlob, setPreviewBlob] = useState(null);
   const [copied, setCopied] = useState(false);
+
+  const preRenderedRef = useRef({ key: null, blob: null, url: null, promise: null });
+
+  // Preload logo immediately on mount
+  useEffect(() => {
+    preloadReceiptLogo();
+  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -43,14 +87,7 @@ const Invoice = () => {
     };
   }, [id, isSale]);
 
-  const handlePrint = () => {
-    window.print();
-  };
-
-  if (loading) return <div className="text-center py-10 font-medium text-gray-600">Loading invoice...</div>;
-  if (!data) return <div className="text-center py-10 text-red-500 font-semibold">Invoice not found.</div>;
-
-  const rawPartyName = isSale ? data.customerId?.name : data.supplierId?.name;
+  const rawPartyName = data ? (isSale ? data.customerId?.name : data.supplierId?.name) : null;
   const isGenericParty = !rawPartyName ||
     rawPartyName.trim().toLowerCase() === 'walk-in' ||
     rawPartyName.trim().toLowerCase() === 'cash / walk-in' ||
@@ -59,9 +96,80 @@ const Invoice = () => {
     rawPartyName.trim().toLowerCase() === 'unnamed supplier';
 
   const partyName = isGenericParty ? null : rawPartyName;
-  const partyPhone = isSale ? data.customerId?.phone : data.supplierId?.phone;
-  const partyAddress = isSale ? data.customerId?.address : data.supplierId?.address;
-  const invoiceNumber = isSale ? data.invoiceNumber : data.purchaseNumber;
+  const partyPhone = data ? (isSale ? data.customerId?.phone : data.supplierId?.phone) : null;
+  const partyAddress = data ? (isSale ? data.customerId?.address : data.supplierId?.address) : null;
+  const invoiceNumber = data ? (isSale ? data.invoiceNumber : data.purchaseNumber) : '';
+
+  // Pre-render the ultra-fast PNG receipt in the background as soon as invoice data arrives
+  useEffect(() => {
+    if (!data) return;
+    const cacheKey = `${data._id}-${data.updatedAt || ''}-${data.status}-${data.paid}`;
+    if (preRenderedRef.current.key === cacheKey) return;
+
+    let cancelled = false;
+    const promise = renderReceiptPngBlob({
+      data,
+      isSale,
+      invoiceNumber,
+      partyName,
+      partyPhone,
+      partyAddress,
+    })
+      .then((blob) => {
+        if (cancelled) return null;
+        if (preRenderedRef.current.url) {
+          URL.revokeObjectURL(preRenderedRef.current.url);
+        }
+        const url = URL.createObjectURL(blob);
+        preRenderedRef.current = { key: cacheKey, blob, url, promise: null };
+        return { blob, url };
+      })
+      .catch(() => null);
+
+    preRenderedRef.current = { key: cacheKey, blob: null, url: null, promise };
+
+    return () => {
+      cancelled = true;
+    };
+  }, [data, isSale, invoiceNumber, partyName, partyPhone, partyAddress]);
+
+  useEffect(() => {
+    return () => {
+      if (preRenderedRef.current.url) {
+        URL.revokeObjectURL(preRenderedRef.current.url);
+      }
+    };
+  }, []);
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-md mx-auto py-8 px-4">
+        <div
+          className="rounded-2xl p-6 animate-pulse border"
+          style={{
+            backgroundColor: '#141416',
+            borderColor: 'rgba(212, 175, 55, 0.25)',
+            minHeight: '480px',
+          }}
+        >
+          <div className="h-24 w-40 mx-auto rounded-lg bg-zinc-800/80 mb-6" />
+          <div className="h-3 w-48 mx-auto rounded bg-zinc-800/80 mb-6" />
+          <div className="space-y-3 mb-6">
+            <div className="h-3 w-full rounded bg-zinc-800/70" />
+            <div className="h-3 w-5/6 rounded bg-zinc-800/70" />
+            <div className="h-3 w-4/6 rounded bg-zinc-800/70" />
+          </div>
+          <div className="h-12 w-full rounded-xl bg-amber-500/20 mt-10" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!data) return <div className="text-center py-10 text-red-500 font-semibold">Invoice not found.</div>;
 
   const triggerDownload = (file, fileName) => {
     const url = URL.createObjectURL(file);
@@ -76,69 +184,29 @@ const Invoice = () => {
     if (isSharing) return;
     setIsSharing(true);
 
-    const element = document.getElementById('printable-invoice');
-    if (!element) {
-      setIsSharing(false);
-      return;
-    }
-
     try {
-      // 1. Wait for custom fonts to be fully loaded and ready
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-      // 2. Allow React state update and browser layout to settle completely
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      let blob = preRenderedRef.current.blob;
+      let imgUrl = preRenderedRef.current.url;
 
-      // 3. Snapshot with 2x Retina scale and fixed container geometry
-      const canvas = await html2canvas(element, {
-        scale: 2, // 2x Retina scale for crystal clear, sharp borders and typography
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false,
-        x: 0,
-        y: 0,
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: 420,
-        onclone: (clonedDoc) => {
-          if (clonedDoc.defaultView) {
-            clonedDoc.defaultView.scrollTo(0, 0);
-          }
-          const styleEl = clonedDoc.createElement('style');
-          styleEl.textContent = `
-            #printable-invoice {
-              font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-              color: #000000 !important;
-              background-color: #ffffff !important;
-            }
-            #printable-invoice table {
-              border-collapse: collapse !important;
-            }
-            #printable-invoice th, #printable-invoice td {
-              color: #000000 !important;
-            }
-          `;
-          clonedDoc.head.appendChild(styleEl);
-
-          const clonedElement = clonedDoc.getElementById('printable-invoice');
-          if (clonedElement) {
-            clonedElement.style.width = '380px';
-            clonedElement.style.maxWidth = '380px';
-            clonedElement.style.minWidth = '380px';
-            clonedElement.style.boxSizing = 'border-box';
-            clonedElement.style.padding = '22px';
-            clonedElement.style.margin = '0 auto';
-            clonedElement.style.backgroundColor = '#ffffff';
-            clonedElement.style.boxShadow = 'none';
-            clonedElement.style.borderRadius = '8px';
-            clonedElement.style.border = '1px solid #e5e7eb';
-          }
+      if (!blob && preRenderedRef.current.promise) {
+        const res = await preRenderedRef.current.promise;
+        if (res) {
+          blob = res.blob;
+          imgUrl = res.url;
         }
-      });
+      }
 
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('Could not generate receipt image blob');
+      if (!blob) {
+        blob = await renderReceiptPngBlob({
+          data,
+          isSale,
+          invoiceNumber,
+          partyName,
+          partyPhone,
+          partyAddress,
+        });
+        imgUrl = URL.createObjectURL(blob);
+      }
 
       const fileName = `${invoiceNumber}.png`;
       const file = new File([blob], fileName, {
@@ -146,7 +214,6 @@ const Invoice = () => {
         lastModified: Date.now(),
       });
 
-      const imgUrl = URL.createObjectURL(blob);
       setPreviewBlob(blob);
       setPreviewImage(imgUrl);
 
@@ -157,20 +224,15 @@ const Invoice = () => {
             files: [file],
             title: `Invoice ${invoiceNumber}`,
           });
-          // User shared successfully through native share sheet
           setPreviewImage(null);
           return;
         } catch (shareErr) {
           if (shareErr.name === 'AbortError') {
-            // User dismissed share dialog
             setPreviewImage(null);
             return;
           }
         }
       }
-
-      // If browser doesn't support direct file sharing (like Chrome on iPhone, or desktop):
-      // The preview modal stays open allowing them to Copy Image, WhatsApp text share, or Download!
     } catch (error) {
       console.error('Error sharing image:', error);
       alert('Failed to generate receipt image: ' + error.message);
@@ -197,12 +259,13 @@ const Invoice = () => {
   };
 
   const handleWhatsAppTextShare = () => {
-    const customerName = data?.customerId?.name || 'Customer';
+    const partyLabel = isSale ? 'Customer' : 'Supplier';
+    const partyDisplay = (isSale ? data?.customerId?.name : data?.supplierId?.name) || partyLabel;
     const text = `*INVOICE ${invoiceNumber}*\n` +
       `*HAMDAN TRADERS*\n` +
       `Contact at: 0300-2970372\n` +
       `Date: ${format(new Date(data.date), 'dd/MM/yyyy')}\n` +
-      `Customer: ${customerName}\n` +
+      `${partyLabel}: ${partyDisplay}\n` +
       (data.category ? `Category: ${data.category}\n` : '') +
       `--------------------------\n` +
       `*Grand Total: Rs. ${Number(data.grandTotal || 0).toLocaleString()}*\n` +
@@ -212,13 +275,22 @@ const Invoice = () => {
       `--------------------------\n` +
       `Thank you for your business!`;
 
-    const phone = data?.customerId?.phone ? data.customerId.phone.replace(/[^0-9]/g, '') : '';
+    const rawPhone = isSale ? data?.customerId?.phone : data?.supplierId?.phone;
+    const phone = rawPhone ? rawPhone.replace(/[^0-9]/g, '') : '';
     const waUrl = phone
       ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`
       : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
 
     window.open(waUrl, '_blank');
   };
+
+  const statusUpper = data.status === 'PAID' ? 'PAID' : data.status === 'PARTIAL' ? 'PARTIAL' : 'UNPAID';
+  const statusStyle =
+    statusUpper === 'PAID'
+      ? { color: '#4ade80', borderColor: 'rgba(74, 222, 128, 0.7)', backgroundColor: 'rgba(34, 197, 94, 0.1)' }
+      : statusUpper === 'PARTIAL'
+      ? { color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.7)', backgroundColor: 'rgba(245, 158, 11, 0.1)' }
+      : { color: '#f87171', borderColor: 'rgba(248, 113, 113, 0.7)', backgroundColor: 'rgba(239, 68, 68, 0.08)' };
 
   return (
     <div className="max-w-md mx-auto mb-10 print:mb-0 print:max-w-none print:w-full">
@@ -259,15 +331,260 @@ const Invoice = () => {
         </div>
       </div>
 
-      {/* Unified Receipt Card (Used for Screen, Print, and Image Share) */}
-      <div className="overflow-x-auto w-full pb-6">
+      {/* =================================================================== */}
+      {/* 1. DIGITAL LUXURY DARK & GOLD RECEIPT (Screen Preview Only)         */}
+      {/* =================================================================== */}
+      <div className="overflow-x-auto w-full pb-6 print:hidden">
         <div
-          id="printable-invoice"
-          className="bg-white mx-auto text-black p-5 sm:p-6 rounded-xl shadow-md border border-gray-200 print:border-none print:shadow-none print:px-3 print:py-2 print:rounded-none print:max-w-[70mm] print:w-[92%]"
+          className="mx-auto rounded-[18px] p-2.5 shadow-2xl"
           style={{
-            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
             width: '100%',
             maxWidth: '380px',
+            background: 'linear-gradient(180deg, #18181b 0%, #141416 50%, #111113 100%)',
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          }}
+        >
+          {/* Inner Thin Gold Frame */}
+          <div
+            className="rounded-[14px] px-4 py-5"
+            style={{
+              border: '1px solid rgba(212, 175, 55, 0.36)',
+            }}
+          >
+            {/* Header Logo */}
+            <div className="flex justify-center mb-1">
+              <img
+                src="/receipt-logo.png"
+                alt="Hamdan Traders"
+                className="w-[248px] h-auto object-contain select-none"
+              />
+            </div>
+
+            <GoldDivider />
+
+            {/* Contact Line */}
+            <div className="text-center text-[12px] font-semibold tracking-wide text-gray-100 py-0.5">
+              ☎ 0300-2970372 &nbsp;•&nbsp; Delivery Available
+            </div>
+
+            <GoldDivider />
+
+            {/* Metadata Rows */}
+            <div className="space-y-2 text-[12.5px] my-3">
+              <div className="flex items-start">
+                <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Invoice #</span>
+                <span className="font-semibold text-gray-100">{invoiceNumber}</span>
+              </div>
+              <div className="flex items-start">
+                <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Date</span>
+                <span className="font-semibold text-gray-100">{format(new Date(data.date), 'dd/MM/yyyy')}</span>
+              </div>
+              <div className="flex items-start">
+                <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Time</span>
+                <span className="font-semibold text-gray-100">{format(new Date(data.date), 'hh:mm a')}</span>
+              </div>
+              {isSale && data.category && (
+                <div className="flex items-start">
+                  <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Category</span>
+                  <span className="font-semibold text-gray-100">{data.category}</span>
+                </div>
+              )}
+              {partyName && (
+                <>
+                  <div className="flex items-start">
+                    <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>
+                      {isSale ? 'Customer' : 'Supplier'}
+                    </span>
+                    <span className="font-semibold text-gray-100 break-words">{partyName}</span>
+                  </div>
+                  {partyPhone && (
+                    <div className="flex items-start">
+                      <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Phone</span>
+                      <span className="font-semibold text-gray-100">{partyPhone}</span>
+                    </div>
+                  )}
+                  {partyAddress && (
+                    <div className="flex items-start">
+                      <span className="w-24 shrink-0 font-medium" style={{ color: '#c9a959' }}>Address</span>
+                      <span className="font-medium text-gray-200 text-[11.5px] break-words">{partyAddress}</span>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            <GoldDivider />
+
+            {/* Borderless Luxury Items Table */}
+            <table className="w-full border-collapse text-gray-100 my-3" style={{ tableLayout: 'fixed' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.28)' }}>
+                  <th
+                    className="pb-2 text-left text-[10.5px] font-bold uppercase tracking-wider"
+                    style={{ width: '44%', color: '#c9a959' }}
+                  >
+                    Item
+                  </th>
+                  <th
+                    className="pb-2 text-center text-[10.5px] font-bold uppercase tracking-wider"
+                    style={{ width: '16%', color: '#c9a959' }}
+                  >
+                    Rate
+                  </th>
+                  <th
+                    className="pb-2 text-center text-[10.5px] font-bold uppercase tracking-wider"
+                    style={{ width: '14%', color: '#c9a959' }}
+                  >
+                    Qty
+                  </th>
+                  <th
+                    className="pb-2 text-right text-[10.5px] font-bold uppercase tracking-wider"
+                    style={{ width: '26%', color: '#c9a959' }}
+                  >
+                    Amount
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((item, index) => {
+                  const price = isSale ? item.price : item.cost;
+                  const total = (price || 0) * item.quantity;
+                  return (
+                    <tr
+                      key={index}
+                      style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}
+                    >
+                      <td className="py-2.5 pr-1 text-left text-[12.5px] font-semibold text-gray-100 break-words align-top">
+                        {item.productId?.name || 'Unknown Product'}
+                      </td>
+                      <td className="py-2.5 text-center text-[12.5px] text-gray-200 align-top">
+                        {Number(price || 0).toLocaleString()}
+                      </td>
+                      <td className="py-2.5 text-center text-[12.5px] text-gray-200 align-top">
+                        {item.quantity}
+                      </td>
+                      <td className="py-2.5 text-right text-[12.5px] font-semibold text-gray-100 align-top whitespace-nowrap">
+                        Rs. {Number(total || 0).toLocaleString()}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+
+            {/* Summary Rows */}
+            <div className="space-y-1.5 text-[12.5px] mt-3 mb-4">
+              <div className="flex justify-between items-center text-gray-300">
+                <span>Subtotal</span>
+                <span className="font-semibold text-gray-100">Rs. {Number(data.subtotal || 0).toLocaleString()}</span>
+              </div>
+              {data.discount > 0 && (
+                <div className="flex justify-between items-center text-gray-300">
+                  <span>Discount</span>
+                  <span className="font-semibold text-gray-100">- Rs. {Number(data.discount || 0).toLocaleString()}</span>
+                </div>
+              )}
+              <div className="flex justify-between items-center text-gray-300">
+                <span>Paid</span>
+                <span className="font-semibold text-gray-100">Rs. {Number(data.paid || 0).toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between items-center text-white font-bold">
+                <span>Balance</span>
+                <span>Rs. {Number(data.remaining || 0).toLocaleString()}</span>
+              </div>
+            </div>
+
+            {/* Highlighted TOTAL Gold Bar */}
+            <div
+              className="rounded-[10px] px-4 py-3 flex justify-between items-center mb-5"
+              style={{
+                background: 'linear-gradient(90deg, #e2be47 0%, #c79c29 100%)',
+                color: '#141416',
+              }}
+            >
+              <span className="text-[11.5px] font-bold uppercase tracking-[0.2em]">TOTAL</span>
+              <span
+                className="text-[20px] font-bold leading-none"
+                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+              >
+                Rs. {Number(data.grandTotal || 0).toLocaleString()}
+              </span>
+            </div>
+
+            {/* Status Pill */}
+            <div className="flex justify-center mb-5">
+              <span
+                className="px-5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-[0.2em] border"
+                style={statusStyle}
+              >
+                {statusUpper}
+              </span>
+            </div>
+
+            {/* Footer */}
+            <div
+              className="text-center space-y-1 pb-4"
+              style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+            >
+              <p className="text-[12.5px] font-bold italic text-white">
+                Behtareen Taste, Hamesha Aapke Sath!
+              </p>
+              <p className="text-[11.5px] text-gray-300">
+                Thank you for your business.
+              </p>
+            </div>
+
+            {/* Portfolio QR Gold Banner */}
+            <a
+              href="https://azanasghar.me"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-[10px] p-2.5 flex items-center gap-3.5 no-underline transition-opacity hover:opacity-95"
+              style={{
+                background: 'linear-gradient(90deg, #dcb842 0%, #c49727 100%)',
+                color: '#141416',
+                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+              }}
+            >
+              <div className="bg-white rounded-[7px] p-1.5 shrink-0 flex items-center justify-center w-[60px] h-[60px]">
+                <svg
+                  viewBox={`0 0 ${PORTFOLIO_QR_SIZE} ${PORTFOLIO_QR_SIZE}`}
+                  className="w-full h-full"
+                  shapeRendering="crispEdges"
+                  aria-label="QR code for azanasghar.me"
+                >
+                  <path d={PORTFOLIO_QR_PATH} fill="#111113" />
+                </svg>
+              </div>
+              <div className="min-w-0 text-left leading-tight">
+                <p className="text-[9px] font-bold uppercase tracking-[0.14em] opacity-80 mb-0.5">
+                  POWERED BY
+                </p>
+                <p className="text-[16px] font-extrabold tracking-tight text-[#141416] truncate">
+                  azanasghar.me
+                </p>
+                <p className="text-[10px] font-semibold opacity-90 mt-0.5">
+                  Apna software banwayein — scan karein
+                </p>
+                <p className="text-[11px] font-bold text-[#141416] mt-1 flex items-center gap-1">
+                  <FiPhone className="w-3 h-3 shrink-0" />
+                  <span>0342-7066034</span>
+                </p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* =================================================================== */}
+      {/* 2. EXISTING BLACK & WHITE THERMAL RECEIPT (Print Only)              */}
+      {/* =================================================================== */}
+      <div className="hidden print:block w-full">
+        <div
+          id="printable-invoice"
+          className="bg-white mx-auto text-black px-3 py-2 rounded-none max-w-[70mm] w-[92%]"
+          style={{
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
             boxSizing: 'border-box',
             backgroundColor: '#ffffff',
             color: '#000000',
