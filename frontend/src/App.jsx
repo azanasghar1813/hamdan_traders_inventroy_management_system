@@ -4,6 +4,7 @@ import MainLayout from './layouts/MainLayout';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import InstallPWA from './components/InstallPWA';
 import ErrorBoundary from './components/ErrorBoundary';
+import UnderProgress from './components/UnderProgress';
 
 // Helper to auto-retry dynamic import on fresh deployment if chunk hash changed
 const lazyWithRetry = (componentImport) =>
@@ -55,6 +56,10 @@ const ProtectedRoute = ({ children }) => {
 };
 
 function App() {
+  if (import.meta.env.VITE_MAINTENANCE_MODE === 'true') {
+    return <UnderProgress />;
+  }
+
   return (
     <AuthProvider>
       <Router>
