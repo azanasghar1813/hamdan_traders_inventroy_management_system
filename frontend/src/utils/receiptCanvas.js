@@ -177,7 +177,7 @@ export async function renderReceiptPngBlob({
 
   const W = 420;
   const SCALE = 2;
-  const PAD_X = 26;
+  const PAD_X = 22;
   const INNER_W = W - PAD_X * 2;
 
   // Offscreen measurement context
@@ -249,12 +249,12 @@ export async function renderReceiptPngBlob({
   });
 
   // Compute total height dynamically
-  const logoW = 345;
+  const logoW = 360;
   const logoH = logoImg ? Math.round((logoImg.height / logoImg.width) * logoW) : 140;
 
-  let y = 16;
+  let y = 14;
   y += logoH;
-  y += 4; // gap before divider 1
+  y += 2; // gap before divider 1
   y += 16; // contact row spacing
   y += 16; // contact text height
   y += 16; // gap after contact before divider 2
@@ -286,24 +286,13 @@ export async function renderReceiptPngBlob({
 
   const H = y;
 
-  // Create high-DPI canvas with clean zoomed-out framing
-  const ZOOM_OUT = 0.86;
+  // Create high-DPI canvas (full edge-to-edge zoomed-in framing)
   const canvas = document.createElement('canvas');
   canvas.width = W * SCALE;
   canvas.height = H * SCALE;
   const ctx = canvas.getContext('2d');
   ctx.scale(SCALE, SCALE);
   ctx.textBaseline = 'middle';
-
-  // Seamless outer dark backdrop so zoomed-out receipt floats cleanly
-  ctx.fillStyle = '#050506';
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.save();
-  ctx.translate((W * (1 - ZOOM_OUT)) / 2, (H * (1 - ZOOM_OUT)) / 2);
-  ctx.scale(ZOOM_OUT, ZOOM_OUT);
-  drawRoundedRect(ctx, 0, 0, W, H, 18);
-  ctx.clip();
 
   // 1. Deep obsidian velvet black background
   const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
@@ -343,7 +332,7 @@ export async function renderReceiptPngBlob({
   ctx.restore();
 
   // 3. Logo
-  let curY = 16;
+  let curY = 14;
   if (logoImg) {
     ctx.drawImage(logoImg, (W - logoW) / 2, curY, logoW, logoH);
   } else {
@@ -352,7 +341,7 @@ export async function renderReceiptPngBlob({
     ctx.textAlign = 'center';
     ctx.fillText('HAMDAN TRADERS', W / 2, curY + 55);
   }
-  curY += logoH + 4;
+  curY += logoH + 2;
 
   // Divider 1
   drawGoldDiamondDivider(ctx, curY, W, PAD_X);
@@ -659,7 +648,6 @@ export async function renderReceiptPngBlob({
     arrowEndY - headLen * Math.sin(angle + Math.PI / 5)
   );
   ctx.stroke();
-  ctx.restore();
   ctx.restore();
 
   return new Promise((resolve, reject) => {
