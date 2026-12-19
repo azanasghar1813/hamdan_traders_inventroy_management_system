@@ -1,21 +1,51 @@
 import { format } from 'date-fns';
 
 let cachedLogoPromise = null;
+let cachedBrushedPattern = null;
 
 /**
- * Preload and cache the receipt logo image so PNG generation has zero network wait.
+ * Preload and cache the lightweight cropped receipt emblem so PNG generation is instant.
  */
 export function preloadReceiptLogo() {
   if (!cachedLogoPromise) {
     cachedLogoPromise = new Promise((resolve) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
       img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = '/receipt-logo.png';
+      img.onerror = () => {
+        // Fallback to full logo if emblem asset fails to load
+        const fallback = new Image();
+        fallback.onload = () => resolve(fallback);
+        fallback.onerror = () => resolve(null);
+        fallback.src = '/receipt-logo.png';
+      };
+      img.src = '/receipt-emblem.png';
     });
   }
   return cachedLogoPromise;
+}
+
+/**
+ * Build and cache a 160x160 brushed-metal tile pattern once (instead of 2400 gradient strokes per render).
+ */
+function getBrushedPattern(ctx) {
+  if (!cachedBrushedPattern) {
+    const tile = document.createElement('canvas');
+    tile.width = 160;
+    tile.height = 160;
+    const tCtx = tile.getContext('2d');
+    tCtx.strokeStyle = 'rgba(255, 255, 255, 0.018)';
+    tCtx.lineWidth = 1;
+    for (let i = 0; i < 65; i++) {
+      const x = (i * 37.3) % 160;
+      const y = (i * 23.7) % 160;
+      tCtx.beginPath();
+      tCtx.moveTo(x, y);
+      tCtx.lineTo(x + 48, y - 48);
+      tCtx.stroke();
+    }
+    cachedBrushedPattern = ctx.createPattern(tile, 'repeat');
+  }
+  return cachedBrushedPattern;
 }
 
 const FONT_SANS = "Arial, sans-serif";
@@ -110,7 +140,7 @@ export async function renderReceiptPngBlob({
   const logoImg = await preloadReceiptLogo();
 
   const W = 816;
-  const SCALE = 2;
+  const SCALE = 1.5;
   const PAD_X = 72;
   const INNER_W = W - PAD_X * 2;
 
@@ -207,7 +237,9 @@ export async function renderReceiptPngBlob({
     c.textAlign = align;
     c.textBaseline = 'alphabetic';
     c.fillStyle = color;
-    c.letterSpacing = spacing+'px';
+    if (spacing && 'letterSpacing' in c) {
+      c.letterSpacing = spacing+'px';
+    }
     c.fillText(str,x,y,max);
     c.restore();
   }
@@ -232,23 +264,26 @@ export async function renderReceiptPngBlob({
   }
   c.fillStyle=gradient(0,0,0,H,'#0c0c0c','#050505','#080808','#030303');
   c.fillRect(0,0,W,H);
-  for(let i=0;i<2400;i++) {
-    const x=(i*137.27)%W, y=(i*89.63)%H;
-    c.strokeStyle=gradient(x,y,x+92,y-92,'#ffffff00','#ffffff04','#ffffff00');
-    c.beginPath(); c.moveTo(x,y); c.lineTo(x+92,y-92); c.stroke();
+  const pattern = getBrushedPattern(c);
+  if (pattern) {
+    c.fillStyle = pattern;
+    c.fillRect(0,0,W,H);
   }
   c.strokeStyle=gradient(0,0,W,H,'#ffe997','#bb802c','#ffe896','#bb802c','#ffdf7f');
   for(const [x,y,r,width] of [[22,18,38,3],[31,25,30,1.5]]) {
     drawRoundedRect(c,x,y,W-2*x,H-2*y-6,r);
     c.lineWidth=width; c.stroke();
   }
-  // The bundled 1620 x 971 transparent asset contains the full wordmark.
-  // Sample only its emblem so the two lines below can be spaced independently.
+  // Draw the pre-cropped 320x320 transparent emblem directly (falls back to full logo if needed)
   if(logoImg) {
     c.save();
     c.shadowColor='#e6992544'; c.shadowBlur=26;
-    const sx=logoImg.width/1620, sy=logoImg.height/971;
-    c.drawImage(logoImg,531*sx,22*sy,630*sx,630*sy,267,29,282,282);
+    if (logoImg.width === logoImg.height) {
+      c.drawImage(logoImg,267,29,282,282);
+    } else {
+      const sx=logoImg.width/1620, sy=logoImg.height/971;
+      c.drawImage(logoImg,531*sx,22*sy,630*sx,630*sy,267,29,282,282);
+    }
     c.restore();
   }
   text('HAMDAN TRADERS',408,374,'700 64px '+serif,

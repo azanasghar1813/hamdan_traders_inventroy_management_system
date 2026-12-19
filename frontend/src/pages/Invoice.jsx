@@ -46,7 +46,7 @@ const Invoice = () => {
   const [digitalReceipt, setDigitalReceipt] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const preRenderedRef = useRef({ key: null, blob: null, url: null, promise: null });
+  const preRenderedRef = useRef({ key: null, blob: null, file: null, url: null, promise: null });
 
   // Preload logo immediately on mount
   useEffect(() => {
@@ -92,9 +92,10 @@ const Invoice = () => {
   useEffect(() => {
     if (!data) return;
     const cacheKey = `${data._id}-${data.updatedAt || ''}-${data.status}-${data.paid}`;
-    setDigitalReceipt(null);
+    if (preRenderedRef.current.key === cacheKey && preRenderedRef.current.blob) return;
 
     let cancelled = false;
+    const prevUrl = preRenderedRef.current.url;
     const promise = renderReceiptPngBlob({
       data,
       isSale,
@@ -105,17 +106,21 @@ const Invoice = () => {
     })
       .then((blob) => {
         if (cancelled) return null;
-        if (preRenderedRef.current.url) {
-          URL.revokeObjectURL(preRenderedRef.current.url);
-        }
         const url = URL.createObjectURL(blob);
-        preRenderedRef.current = { key: cacheKey, blob, url, promise: null };
-        setDigitalReceipt({ data, url });
-        return { blob, url };
+        const file = new File([blob], `${invoiceNumber}.png`, {
+          type: 'image/png',
+          lastModified: Date.now(),
+        });
+        preRenderedRef.current = { key: cacheKey, blob, file, url, promise: null };
+        setDigitalReceipt({ key: cacheKey, url });
+        if (prevUrl && prevUrl !== url) {
+          setTimeout(() => URL.revokeObjectURL(prevUrl), 5000);
+        }
+        return { blob, file, url };
       })
       .catch(() => null);
 
-    preRenderedRef.current = { key: cacheKey, blob: null, url: null, promise };
+    preRenderedRef.current = { key: cacheKey, blob: null, file: null, url: prevUrl, promise };
 
     return () => {
       cancelled = true;
@@ -171,16 +176,39 @@ const Invoice = () => {
 
   const handleShare = async () => {
     if (isSharing) return;
+
+    // Fast path: if pre-rendered File is already ready, call navigator.share SYNCHRONOUSLY
+    // inside the click gesture so iOS/Android never drops the image share token.
+    const cached = preRenderedRef.current;
+    if (cached.blob && cached.file && cached.url) {
+      if (navigator.canShare && navigator.canShare({ files: [cached.file] })) {
+        setIsSharing(true);
+        try {
+          await navigator.share({ files: [cached.file] });
+          return;
+        } catch (shareErr) {
+          if (shareErr.name === 'AbortError') return;
+        } finally {
+          setIsSharing(false);
+        }
+      }
+      setPreviewBlob(cached.blob);
+      setPreviewImage(cached.url);
+      return;
+    }
+
     setIsSharing(true);
 
     try {
-      let blob = preRenderedRef.current.blob;
-      let imgUrl = preRenderedRef.current.url;
+      let blob = cached.blob;
+      let file = cached.file;
+      let imgUrl = cached.url;
 
-      if (!blob && preRenderedRef.current.promise) {
-        const res = await preRenderedRef.current.promise;
+      if (!blob && cached.promise) {
+        const res = await cached.promise;
         if (res) {
           blob = res.blob;
+          file = res.file;
           imgUrl = res.url;
         }
       }
@@ -194,25 +222,19 @@ const Invoice = () => {
           partyPhone,
           partyAddress,
         });
+        file = new File([blob], `${invoiceNumber}.png`, {
+          type: 'image/png',
+          lastModified: Date.now(),
+        });
         imgUrl = URL.createObjectURL(blob);
       }
-
-      const fileName = `${invoiceNumber}.png`;
-      const file = new File([blob], fileName, {
-        type: 'image/png',
-        lastModified: Date.now(),
-      });
 
       setPreviewBlob(blob);
       setPreviewImage(imgUrl);
 
-      // Check if browser supports native file sharing (e.g. Safari on iOS, Chrome on Android)
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({
-            files: [file],
-            title: `Invoice ${invoiceNumber}`,
-          });
+          await navigator.share({ files: [file] });
           setPreviewImage(null);
           return;
         } catch (shareErr) {
@@ -323,10 +345,30 @@ const Invoice = () => {
       {/* =================================================================== */}
       {/* 1. DIGITAL LUXURY DARK & GOLD RECEIPT (Screen Preview Only)         */}
       {/* =================================================================== */}
-      {digitalReceipt?.data === data && digitalReceipt?.url ? (
+      {digitalReceipt?.key === `${data._id}-${data.updatedAt || ''}-${data.status}-${data.paid}` && digitalReceipt?.url ? (
         <img src={digitalReceipt.url} alt={`Invoice ${invoiceNumber}`}
-          className="mx-auto w-full max-w-[420px] pb-6 print:hidden" />
+          className="mx-auto w-full max-w-[420px] pb-6 print:hidden rounded-[18px]" />
       ) : (
+        <div
+          className="mx-auto w-full max-w-[420px] mb-6 rounded-[18px] animate-pulse print:hidden flex flex-col items-center justify-center p-8"
+          style={{
+            background: 'linear-gradient(180deg, #0c0c0c 0%, #050505 55%, #030303 100%)',
+            border: '1.5px solid rgba(212, 181, 126, 0.45)',
+            minHeight: '620px',
+          }}
+        >
+          <img
+            src="/receipt-emblem.png"
+            alt="Hamdan Traders"
+            className="w-28 h-28 object-contain opacity-90 mb-4"
+          />
+          <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: '#f1c762' }}>
+            Preparing Receipt...
+          </p>
+        </div>
+      )}
+      {/* Keep old fallback JSX removed from screen so layout never jumps/scatters */}
+      {false && (
       <div className="overflow-x-auto w-full pb-6 print:hidden">
         <div
           className="mx-auto rounded-[18px] p-1.5 shadow-2xl relative overflow-hidden"
