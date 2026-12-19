@@ -11,20 +11,20 @@ const GoldDivider = () => (
     <div
       className="flex-1 h-px"
       style={{
-        background: 'linear-gradient(90deg, rgba(232,188,74,0.04) 0%, rgba(232,188,74,0.5) 55%, rgba(248,214,112,0.9) 100%)',
+        background: 'linear-gradient(90deg, rgba(212,181,126,0.04) 0%, rgba(212,181,126,0.5) 55%, rgba(245,220,120,0.9) 100%)',
       }}
     />
     <div
       className="mx-3 w-2 h-2 rotate-45 shrink-0"
       style={{
-        backgroundColor: '#f5d06a',
-        boxShadow: '0 0 8px rgba(245, 200, 75, 0.75)',
+        backgroundColor: '#F5DC78',
+        boxShadow: '0 0 7px rgba(245, 220, 120, 0.7)',
       }}
     />
     <div
       className="flex-1 h-px"
       style={{
-        background: 'linear-gradient(90deg, rgba(248,214,112,0.9) 0%, rgba(232,188,74,0.5) 45%, rgba(232,188,74,0.04) 100%)',
+        background: 'linear-gradient(90deg, rgba(245,220,120,0.9) 0%, rgba(212,181,126,0.5) 45%, rgba(212,181,126,0.04) 100%)',
       }}
     />
   </div>
@@ -43,6 +43,7 @@ const Invoice = () => {
   const [isSharing, setIsSharing] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
   const [previewBlob, setPreviewBlob] = useState(null);
+  const [digitalReceipt, setDigitalReceipt] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const preRenderedRef = useRef({ key: null, blob: null, url: null, promise: null });
@@ -91,7 +92,7 @@ const Invoice = () => {
   useEffect(() => {
     if (!data) return;
     const cacheKey = `${data._id}-${data.updatedAt || ''}-${data.status}-${data.paid}`;
-    if (preRenderedRef.current.key === cacheKey) return;
+    setDigitalReceipt(null);
 
     let cancelled = false;
     const promise = renderReceiptPngBlob({
@@ -109,6 +110,7 @@ const Invoice = () => {
         }
         const url = URL.createObjectURL(blob);
         preRenderedRef.current = { key: cacheKey, blob, url, promise: null };
+        setDigitalReceipt({ data, url });
         return { blob, url };
       })
       .catch(() => null);
@@ -274,10 +276,10 @@ const Invoice = () => {
   const statusUpper = data.status === 'PAID' ? 'PAID' : data.status === 'PARTIAL' ? 'PARTIAL' : 'UNPAID';
   const statusStyle =
     statusUpper === 'PAID'
-      ? { color: '#4ade80', borderColor: 'rgba(74, 222, 128, 0.7)', backgroundColor: 'rgba(34, 197, 94, 0.1)' }
+      ? { color: '#4ade80', borderColor: 'rgba(74, 222, 128, 0.78)', backgroundColor: 'rgba(34, 197, 94, 0.1)' }
       : statusUpper === 'PARTIAL'
-      ? { color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.7)', backgroundColor: 'rgba(245, 158, 11, 0.1)' }
-      : { color: '#f87171', borderColor: 'rgba(248, 113, 113, 0.7)', backgroundColor: 'rgba(239, 68, 68, 0.08)' };
+      ? { color: '#F5DC78', borderColor: 'rgba(245, 220, 120, 0.78)', backgroundColor: 'rgba(237, 185, 73, 0.1)' }
+      : { color: '#FB4B4D', borderColor: '#FB4B4D', backgroundColor: 'rgba(251, 75, 77, 0.08)' };
 
   return (
     <div className="max-w-md mx-auto mb-10 print:mb-0 print:max-w-none print:w-full">
@@ -321,14 +323,18 @@ const Invoice = () => {
       {/* =================================================================== */}
       {/* 1. DIGITAL LUXURY DARK & GOLD RECEIPT (Screen Preview Only)         */}
       {/* =================================================================== */}
+      {digitalReceipt?.data === data && digitalReceipt?.url ? (
+        <img src={digitalReceipt.url} alt={`Invoice ${invoiceNumber}`}
+          className="mx-auto w-full max-w-[420px] pb-6 print:hidden" />
+      ) : (
       <div className="overflow-x-auto w-full pb-6 print:hidden">
         <div
           className="mx-auto rounded-[18px] p-1.5 shadow-2xl relative overflow-hidden"
           style={{
             width: '100%',
             maxWidth: '435px',
-            background: 'linear-gradient(180deg, #090807 0%, #070708 35%, #050506 75%, #090806 100%)',
-            border: '1.2px solid rgba(245, 200, 66, 0.55)',
+            background: 'linear-gradient(180deg, #060606 0%, #0F0F0F 45%, #080808 85%, #040406 100%)',
+            border: '1.4px solid #D4B57E',
             fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           }}
         >
@@ -336,16 +342,16 @@ const Invoice = () => {
           <div
             className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-80 h-64 rounded-full"
             style={{
-              background: 'radial-gradient(circle, rgba(235, 190, 70, 0.14) 0%, rgba(212, 175, 55, 0.04) 55%, transparent 75%)',
+              background: 'radial-gradient(circle, rgba(245, 220, 120, 0.12) 0%, rgba(212, 181, 126, 0.03) 55%, transparent 75%)',
             }}
           />
 
-          {/* Inner Vibrant Metallic Gold Frame */}
+          {/* Inner Champagne Metallic Gold Frame */}
           <div
             className="relative rounded-[13px] px-4 py-4"
             style={{
-              border: '1.5px solid #f2c43d',
-              boxShadow: '0 0 10px rgba(242, 196, 61, 0.24), inset 0 0 8px rgba(242, 196, 61, 0.08)',
+              border: '1.1px solid #BC9B66',
+              boxShadow: '0 0 8px rgba(212, 181, 126, 0.2)',
             }}
           >
             {/* Header Logo */}
@@ -362,15 +368,15 @@ const Invoice = () => {
             {/* Contact Line with small gold icons & vertical divider */}
             <div className="flex items-center justify-center gap-3 text-[13.5px] font-semibold tracking-wide text-gray-100 py-0.5">
               <span className="inline-flex items-center gap-1.5">
-                <FaPhoneAlt className="w-3 h-3 shrink-0" style={{ color: '#e8be4f' }} />
+                <FaPhoneAlt className="w-3 h-3 shrink-0" style={{ color: '#E8BE5E' }} />
                 <span>0300-2970372</span>
               </span>
               <span
                 className="w-px h-3.5 shrink-0"
-                style={{ backgroundColor: 'rgba(212, 175, 55, 0.45)' }}
+                style={{ backgroundColor: 'rgba(212, 181, 126, 0.5)' }}
               />
               <span className="inline-flex items-center gap-1.5">
-                <FaTruck className="w-3.5 h-3.5 shrink-0" style={{ color: '#e8be4f' }} />
+                <FaTruck className="w-3.5 h-3.5 shrink-0" style={{ color: '#E8BE5E' }} />
                 <span>Delivery Available</span>
               </span>
             </div>
@@ -380,40 +386,40 @@ const Invoice = () => {
             {/* Metadata Rows */}
             <div className="space-y-2 text-[14.5px] my-3">
               <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Invoice #</span>
+                <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Invoice #</span>
                 <span className="font-medium text-gray-100">{invoiceNumber}</span>
               </div>
               <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Date</span>
+                <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Date</span>
                 <span className="font-medium text-gray-100">{format(new Date(data.date), 'dd/MM/yyyy')}</span>
               </div>
               <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Time</span>
+                <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Time</span>
                 <span className="font-medium text-gray-100">{format(new Date(data.date), 'hh:mm a')}</span>
               </div>
               {isSale && data.category && (
                 <div className="flex items-start">
-                  <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Category</span>
+                  <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Category</span>
                   <span className="font-bold text-white">{data.category}</span>
                 </div>
               )}
               {partyName && (
                 <>
                   <div className="flex items-start">
-                    <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>
+                    <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>
                       {isSale ? 'Customer' : 'Supplier'}
                     </span>
                     <span className="font-medium text-gray-100 break-words">{partyName}</span>
                   </div>
                   {partyPhone && (
                     <div className="flex items-start">
-                      <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Phone</span>
+                      <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Phone</span>
                       <span className="font-medium text-gray-100">{partyPhone}</span>
                     </div>
                   )}
                   {partyAddress && (
                     <div className="flex items-start">
-                      <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Address</span>
+                      <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Address</span>
                       <span className="font-medium text-gray-200 text-[13px] break-words">{partyAddress}</span>
                     </div>
                   )}
@@ -426,28 +432,28 @@ const Invoice = () => {
             {/* Borderless Luxury Items Table */}
             <table className="w-full border-collapse text-gray-100 my-3" style={{ tableLayout: 'fixed' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.34)' }}>
+                <tr style={{ borderBottom: '1px solid rgba(212, 181, 126, 0.36)' }}>
                   <th
                     className="pb-2 text-left text-[12px] font-bold uppercase tracking-wider"
-                    style={{ width: '44%', color: '#e5bc4f' }}
+                    style={{ width: '44%', color: '#F4E1B9' }}
                   >
                     Item
                   </th>
                   <th
                     className="pb-2 text-center text-[12px] font-bold uppercase tracking-wider"
-                    style={{ width: '16%', color: '#e5bc4f' }}
+                    style={{ width: '16%', color: '#F4E1B9' }}
                   >
                     Rate
                   </th>
                   <th
                     className="pb-2 text-center text-[12px] font-bold uppercase tracking-wider"
-                    style={{ width: '14%', color: '#e5bc4f' }}
+                    style={{ width: '14%', color: '#F4E1B9' }}
                   >
                     Qty
                   </th>
                   <th
                     className="pb-2 text-right text-[12px] font-bold uppercase tracking-wider"
-                    style={{ width: '26%', color: '#e5bc4f' }}
+                    style={{ width: '26%', color: '#F4E1B9' }}
                   >
                     Amount
                   </th>
@@ -460,7 +466,7 @@ const Invoice = () => {
                   return (
                     <tr
                       key={index}
-                      style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.18)' }}
+                      style={{ borderBottom: '1px solid rgba(212, 181, 126, 0.2)' }}
                     >
                       <td className="py-2.5 pr-1 text-left text-[14.5px] font-semibold text-white break-words align-top">
                         {item.productId?.name || 'Unknown Product'}
@@ -496,26 +502,26 @@ const Invoice = () => {
                 <span>Paid</span>
                 <span className="font-semibold text-gray-100">Rs. {Number(data.paid || 0).toLocaleString()}</span>
               </div>
-              <div className="flex justify-between items-center font-bold" style={{ color: '#e8be4f' }}>
+              <div className="flex justify-between items-center font-bold" style={{ color: '#F7DEBF' }}>
                 <span>Balance</span>
                 <span>Rs. {Number(data.remaining || 0).toLocaleString()}</span>
               </div>
             </div>
 
-            {/* Highlighted TOTAL Metallic Gold Foil Bar */}
+            {/* Highlighted TOTAL Metallic Gold Bar */}
             <div
               className="rounded-[10px] px-4 py-3 flex items-center mb-5"
               style={{
-                background: 'linear-gradient(90deg, #fae08c 0%, #e5b73b 28%, #f8db7a 50%, #d4a124 76%, #ecc352 100%)',
-                color: '#111111',
-                border: '1px solid rgba(255, 240, 180, 0.55)',
-                boxShadow: '0 0 18px rgba(232, 188, 74, 0.25)',
+                background: 'linear-gradient(180deg, #EDB949 0%, #E8B341 28%, #E3AB3A 55%, #DFA635 80%, #D99D2B 100%)',
+                color: '#0C0100',
+                border: '1px solid rgba(245, 220, 120, 0.45)',
+                boxShadow: '0 0 14px rgba(237, 185, 73, 0.24)',
               }}
             >
               <span className="text-[13px] font-bold uppercase tracking-[0.2em]">TOTAL</span>
               <span
                 className="w-px h-6 mx-4 shrink-0"
-                style={{ backgroundColor: 'rgba(17, 17, 17, 0.6)' }}
+                style={{ backgroundColor: 'rgba(12, 1, 0, 0.65)' }}
               />
               <span
                 className="ml-auto text-[23px] font-bold leading-none"
@@ -540,14 +546,14 @@ const Invoice = () => {
               className="text-center space-y-1 pb-1"
               style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
             >
-              <p className="text-[14.5px] font-bold italic" style={{ color: '#edd07a' }}>
+              <p className="text-[14.5px] font-bold italic" style={{ color: '#F1E5BD' }}>
                 Behtareen Taste, Hamesha Aapke Sath!
               </p>
               <div className="flex items-center justify-center gap-2.5 px-1">
                 <div
                   className="flex-1 h-px"
                   style={{
-                    background: 'linear-gradient(90deg, rgba(212,175,55,0.04) 0%, rgba(212,175,55,0.5) 100%)',
+                    background: 'linear-gradient(90deg, rgba(212,181,126,0.04) 0%, rgba(212,181,126,0.58) 100%)',
                   }}
                 />
                 <p className="text-[13px] text-gray-200 shrink-0">
@@ -556,7 +562,7 @@ const Invoice = () => {
                 <div
                   className="flex-1 h-px"
                   style={{
-                    background: 'linear-gradient(90deg, rgba(212,175,55,0.5) 0%, rgba(212,175,55,0.04) 100%)',
+                    background: 'linear-gradient(90deg, rgba(212,181,126,0.58) 0%, rgba(212,181,126,0.04) 100%)',
                   }}
                 />
               </div>
@@ -607,6 +613,8 @@ const Invoice = () => {
           </div>
         </div>
       </div>
+
+      )}
 
       {/* =================================================================== */}
       {/* 2. EXISTING BLACK & WHITE THERMAL RECEIPT (Print Only)              */}

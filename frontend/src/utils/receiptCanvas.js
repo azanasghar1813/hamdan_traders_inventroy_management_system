@@ -18,8 +18,8 @@ export function preloadReceiptLogo() {
   return cachedLogoPromise;
 }
 
-const FONT_SANS = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-const FONT_SERIF = "Georgia, 'Times New Roman', serif";
+const FONT_SANS = "Arial, sans-serif";
+const FONT_SERIF = "'Times New Roman', Georgia, serif";
 
 /**
  * Wrap text into lines that fit within maxWidth on the given 2D canvas context.
@@ -73,47 +73,6 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawGoldDiamondDivider(ctx, y, cardWidth, padX) {
-  const centerX = cardWidth / 2;
-  const lineStart = padX + 4;
-  const lineEnd = cardWidth - padX - 4;
-  const gap = 14;
-
-  // Left fading bright gold line
-  const leftGrad = ctx.createLinearGradient(lineStart, y, centerX - gap, y);
-  leftGrad.addColorStop(0, 'rgba(232, 188, 74, 0.04)');
-  leftGrad.addColorStop(0.5, 'rgba(232, 188, 74, 0.5)');
-  leftGrad.addColorStop(1, 'rgba(248, 214, 112, 0.9)');
-  ctx.strokeStyle = leftGrad;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(lineStart, y);
-  ctx.lineTo(centerX - gap, y);
-  ctx.stroke();
-
-  // Right fading bright gold line
-  const rightGrad = ctx.createLinearGradient(centerX + gap, y, lineEnd, y);
-  rightGrad.addColorStop(0, 'rgba(248, 214, 112, 0.9)');
-  rightGrad.addColorStop(0.5, 'rgba(232, 188, 74, 0.5)');
-  rightGrad.addColorStop(1, 'rgba(232, 188, 74, 0.04)');
-  ctx.strokeStyle = rightGrad;
-  ctx.beginPath();
-  ctx.moveTo(centerX + gap, y);
-  ctx.lineTo(lineEnd, y);
-  ctx.stroke();
-
-  // Center glowing gold diamond
-  const d = 5.5;
-  ctx.save();
-  ctx.translate(centerX, y);
-  ctx.rotate(Math.PI / 4);
-  ctx.shadowColor = 'rgba(245, 200, 75, 0.75)';
-  ctx.shadowBlur = 7;
-  ctx.fillStyle = '#f5d06a';
-  ctx.fillRect(-d / 2, -d / 2, d, d);
-  ctx.restore();
-}
-
 function drawPhoneIcon(ctx, x, y, size, color) {
   ctx.save();
   ctx.translate(x, y);
@@ -140,31 +99,6 @@ function drawTruckIcon(ctx, x, y, size, color) {
   ctx.restore();
 }
 
-function drawSpacedText(ctx, text, x, y, letterSpacing, align = 'left') {
-  const chars = [...text];
-  let totalWidth = 0;
-  for (let i = 0; i < chars.length; i++) {
-    totalWidth += ctx.measureText(chars[i]).width;
-    if (i < chars.length - 1) totalWidth += letterSpacing;
-  }
-
-  let cursorX = x;
-  if (align === 'center') cursorX = x - totalWidth / 2;
-  else if (align === 'right') cursorX = x - totalWidth;
-
-  const prevAlign = ctx.textAlign;
-  ctx.textAlign = 'left';
-  for (let i = 0; i < chars.length; i++) {
-    ctx.fillText(chars[i], cursorX, y);
-    cursorX += ctx.measureText(chars[i]).width + letterSpacing;
-  }
-  ctx.textAlign = prevAlign;
-}
-
-/**
- * Render the luxury Dark & Gold digital receipt directly onto an HTML5 Canvas
- * at 2x Retina resolution and return a PNG Blob in ~15-40ms.
- */
 export async function renderReceiptPngBlob({
   data,
   isSale,
@@ -175,9 +109,9 @@ export async function renderReceiptPngBlob({
 }) {
   const logoImg = await preloadReceiptLogo();
 
-  const W = 420;
+  const W = 816;
   const SCALE = 2;
-  const PAD_X = 22;
+  const PAD_X = 72;
   const INNER_W = W - PAD_X * 2;
 
   // Offscreen measurement context
@@ -199,461 +133,211 @@ export async function renderReceiptPngBlob({
     if (partyAddress) metaRows.push({ label: 'Address', value: partyAddress });
   }
 
-  const META_LABEL_W = 102;
+  const META_LABEL_W = 198;
   const META_VALUE_MAX_W = INNER_W - META_LABEL_W;
-  mCtx.font = `600 14px ${FONT_SANS}`;
+  mCtx.font = `700 29px ${FONT_SANS}`;
   const preparedMeta = metaRows.map((row) => ({
     label: row.label,
     lines: wrapText(mCtx, row.value, META_VALUE_MAX_W),
   }));
 
   // Prepare items
-  const COL_ITEM_W = Math.floor(INNER_W * 0.44);
-  const COL_RATE_X = PAD_X + Math.floor(INNER_W * 0.56);
-  const COL_QTY_X = PAD_X + Math.floor(INNER_W * 0.71);
+  const COL_ITEM_W = 286;
+  const COL_RATE_X = PAD_X + 360;
+  const COL_QTY_X = PAD_X + 481;
   const COL_AMT_X = W - PAD_X;
 
-  mCtx.font = `600 14px ${FONT_SANS}`;
+  mCtx.font = `700 30px ${FONT_SERIF}`;
   const preparedItems = (data.items || []).map((item) => {
     const price = isSale ? item.price : item.cost;
     const total = (price || 0) * item.quantity;
     const nameLines = wrapText(mCtx, item.productId?.name || 'Unknown Product', COL_ITEM_W - 6);
     return {
       nameLines,
-      rate: Number(price || 0).toLocaleString(),
+      rate: Number(price || 0).toLocaleString('en-US'),
       qty: String(item.quantity ?? 0),
-      amount: `Rs. ${Number(total || 0).toLocaleString()}`,
+      amount: `Rs. ${Number(total || 0).toLocaleString('en-US')}`,
     };
   });
 
   // Totals rows
   const summaryRows = [
-    { label: 'Subtotal', value: `Rs. ${Number(data.subtotal || 0).toLocaleString()}`, bold: false },
+    { label: 'Subtotal', value: `Rs. ${Number(data.subtotal || 0).toLocaleString('en-US')}`, bold: false },
   ];
   if (data.discount > 0) {
     summaryRows.push({
       label: 'Discount',
-      value: `- Rs. ${Number(data.discount || 0).toLocaleString()}`,
+      value: `- Rs. ${Number(data.discount || 0).toLocaleString('en-US')}`,
       bold: false,
     });
   }
   summaryRows.push({
     label: 'Paid',
-    value: `Rs. ${Number(data.paid || 0).toLocaleString()}`,
+    value: `Rs. ${Number(data.paid || 0).toLocaleString('en-US')}`,
     bold: false,
   });
   summaryRows.push({
     label: 'Balance',
-    value: `Rs. ${Number(data.remaining || 0).toLocaleString()}`,
+    value: `Rs. ${Number(data.remaining || 0).toLocaleString('en-US')}`,
     bold: true,
   });
 
-  // Compute total height dynamically
-  const logoW = 360;
-  const logoH = logoImg ? Math.round((logoImg.height / logoImg.width) * logoW) : 140;
-
-  let y = 14;
-  y += logoH;
-  y += 2; // gap before divider 1
-  y += 16; // contact row spacing
-  y += 16; // contact text height
-  y += 16; // gap after contact before divider 2
-  y += 14; // gap before metadata
-
-  for (const row of preparedMeta) {
-    y += row.lines.length * 19 + 8;
-  }
-
-  y += 10; // gap before divider 3
-  y += 18; // gap before table header
-  y += 26; // table header + border
-
-  for (const item of preparedItems) {
-    y += Math.max(1, item.nameLines.length) * 18 + 19;
-  }
-
-  y += 12; // gap before summary
-  y += summaryRows.length * 25;
-  y += 10; // gap before TOTAL bar
-  y += 50; // TOTAL bar height
-  y += 18; // gap before status pill
-  y += 30; // status pill height
-  y += 22; // gap before footer
-  y += 42; // 2 footer lines
-  y += 4; // gap before Powered By
-  y += 30; // Powered By + curved yellow arrow
-  y += 20; // bottom padding
-
-  const H = y;
-
-  // Create high-DPI canvas (full edge-to-edge zoomed-in framing)
+  const metaHeight = preparedMeta.reduce((h,r) => h + 46 + (r.lines.length-1)*35, 0);
+  const itemHeight = preparedItems.reduce((h,r) => h + 67 + (r.nameLines.length-1)*36, 0);
+  const table = 642 + metaHeight;
+  const summary = table + 78 + itemHeight;
+  const bar = summary + 58 + 43*summaryRows.length;
+  const H = bar + 396;
   const canvas = document.createElement('canvas');
-  canvas.width = W * SCALE;
-  canvas.height = H * SCALE;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(SCALE, SCALE);
-  ctx.textBaseline = 'middle';
-
-  // 1. Deep obsidian velvet black background
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-  bgGrad.addColorStop(0, '#090807');
-  bgGrad.addColorStop(0.35, '#070708');
-  bgGrad.addColorStop(0.75, '#050506');
-  bgGrad.addColorStop(1, '#090806');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle ambient warm gold glow behind logo
-  const glowGrad = ctx.createRadialGradient(W / 2, 110, 10, W / 2, 110, 180);
-  glowGrad.addColorStop(0, 'rgba(235, 190, 70, 0.14)');
-  glowGrad.addColorStop(0.6, 'rgba(212, 175, 55, 0.04)');
-  glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = glowGrad;
-  ctx.fillRect(0, 0, W, 300);
-
-  // 2. Vibrant double metallic gold frame
-  ctx.strokeStyle = 'rgba(245, 200, 66, 0.55)';
-  ctx.lineWidth = 1.2;
-  drawRoundedRect(ctx, 6, 6, W - 12, H - 12, 16);
-  ctx.stroke();
-
-  const frameGrad = ctx.createLinearGradient(0, 0, W, H);
-  frameGrad.addColorStop(0, 'rgba(255, 224, 115, 0.98)');
-  frameGrad.addColorStop(0.35, 'rgba(235, 185, 45, 0.78)');
-  frameGrad.addColorStop(0.65, 'rgba(255, 220, 100, 0.95)');
-  frameGrad.addColorStop(1, 'rgba(220, 170, 35, 0.8)');
-  ctx.save();
-  ctx.strokeStyle = frameGrad;
-  ctx.lineWidth = 1.5;
-  ctx.shadowColor = 'rgba(245, 198, 55, 0.45)';
-  ctx.shadowBlur = 6;
-  drawRoundedRect(ctx, 11, 11, W - 22, H - 22, 12);
-  ctx.stroke();
-  ctx.restore();
-
-  // 3. Logo
-  let curY = 14;
-  if (logoImg) {
-    ctx.drawImage(logoImg, (W - logoW) / 2, curY, logoW, logoH);
-  } else {
-    ctx.fillStyle = '#f2ca5b';
-    ctx.font = `bold 22px ${FONT_SERIF}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('HAMDAN TRADERS', W / 2, curY + 55);
+  canvas.width = W*SCALE;
+  canvas.height = H*SCALE;
+  const c = canvas.getContext('2d');
+  c.scale(SCALE,SCALE);
+  c.imageSmoothingQuality = 'high';
+  const gold = '#f1c762', white = '#f6f5f1', cream = '#ffe9a7';
+  const serif = FONT_SERIF, sans = FONT_SANS;
+  function gradient(x,y,u,v,...colors) {
+    const g = c.createLinearGradient(x,y,u,v);
+    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+    return g;
   }
-  curY += logoH + 2;
-
-  // Divider 1
-  drawGoldDiamondDivider(ctx, curY, W, PAD_X);
-  curY += 24;
-
-  // 4. Contact strip with small gold icons & vertical divider
-  ctx.font = `600 12.5px ${FONT_SANS}`;
-  const phoneText = '0300-2970372';
-  const deliveryText = 'Delivery Available';
-  const iconSize = 14;
-  const phoneTextW = ctx.measureText(phoneText).width;
-  const deliveryTextW = ctx.measureText(deliveryText).width;
-  const phoneBlockW = iconSize + 6 + phoneTextW;
-  const deliveryBlockW = iconSize + 7 + deliveryTextW;
-  const sepGap = 14;
-  const contactTotalW = phoneBlockW + sepGap + 1 + sepGap + deliveryBlockW;
-  let cx = (W - contactTotalW) / 2;
-
-  drawPhoneIcon(ctx, cx, curY - iconSize / 2, iconSize, '#e8be4f');
-  cx += iconSize + 6;
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#f3f4f6';
-  ctx.fillText(phoneText, cx, curY);
-  cx += phoneTextW + sepGap;
-
-  // Vertical separator
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(cx, curY - 7);
-  ctx.lineTo(cx, curY + 7);
-  ctx.stroke();
-  cx += 1 + sepGap;
-
-  drawTruckIcon(ctx, cx, curY - (iconSize + 1) / 2, iconSize + 1, '#e8be4f');
-  cx += iconSize + 7;
-  ctx.fillStyle = '#f3f4f6';
-  ctx.fillText(deliveryText, cx, curY);
-
-  curY += 24;
-
-  // Divider 2
-  drawGoldDiamondDivider(ctx, curY, W, PAD_X);
-  curY += 22;
-
-  // 5. Metadata rows
-  for (const row of preparedMeta) {
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#e5bc4f';
-    ctx.font = `600 14px ${FONT_SANS}`;
-    ctx.fillText(row.label, PAD_X, curY);
-
-    ctx.fillStyle = row.label === 'Category' ? '#ffffff' : '#f3f4f6';
-    ctx.font = `${row.label === 'Category' ? 700 : 500} 14px ${FONT_SANS}`;
-    row.lines.forEach((line, idx) => {
-      ctx.fillText(line, PAD_X + META_LABEL_W, curY + idx * 19);
-    });
-    curY += row.lines.length * 19 + 8;
+  function text(str,x,y,font,color,align='left',max=W,spacing=0) {
+    c.save();
+    c.font = font;
+    c.textAlign = align;
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = color;
+    c.letterSpacing = spacing+'px';
+    c.fillText(str,x,y,max);
+    c.restore();
   }
-
-  curY += 6;
-  // Divider 3
-  drawGoldDiamondDivider(ctx, curY, W, PAD_X);
-  curY += 22;
-
-  // 6. Items table header
-  ctx.fillStyle = '#e5bc4f';
-  ctx.font = `700 11.5px ${FONT_SANS}`;
-  drawSpacedText(ctx, 'ITEM', PAD_X, curY, 1.2, 'left');
-  drawSpacedText(ctx, 'RATE', COL_RATE_X, curY, 1.2, 'center');
-  drawSpacedText(ctx, 'QTY', COL_QTY_X, curY, 1.2, 'center');
-  drawSpacedText(ctx, 'AMOUNT', COL_AMT_X, curY, 1.2, 'right');
-
-  curY += 13;
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.34)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(PAD_X, curY);
-  ctx.lineTo(W - PAD_X, curY);
-  ctx.stroke();
-
-  curY += 16;
-
-  // 7. Items rows
-  for (const item of preparedItems) {
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `600 14px ${FONT_SANS}`;
-    ctx.textAlign = 'left';
-    item.nameLines.forEach((line, idx) => {
-      ctx.fillText(line, PAD_X, curY + idx * 18);
-    });
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#f3f4f6';
-    ctx.font = `500 13.5px ${FONT_SANS}`;
-    ctx.fillText(item.rate, COL_RATE_X, curY);
-    ctx.fillText(item.qty, COL_QTY_X, curY);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#f5f5f5';
-    ctx.font = `600 14px ${FONT_SANS}`;
-    ctx.fillText(item.amount, COL_AMT_X, curY);
-
-    const rowHeight = Math.max(1, item.nameLines.length) * 18;
-    curY += rowHeight + 8;
-
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.18)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(PAD_X, curY);
-    ctx.lineTo(W - PAD_X, curY);
-    ctx.stroke();
-
-    curY += 13;
+  function rule(x,end,y) {
+    c.fillStyle = gradient(x,y,end,y,'#bd843000','#ffda75','#fff0a4','#bd883e','#ffdd7c','#bd843000');
+    c.fillRect(x,y-1,end-x,2);
   }
-
-  curY += 4;
-
-  // 8. Summary rows (Balance highlighted in bright metallic gold)
-  for (const row of summaryRows) {
-    ctx.textAlign = 'left';
-    ctx.fillStyle = row.bold ? '#e8be4f' : '#d1d5db';
-    ctx.font = `${row.bold ? 700 : 500} 14px ${FONT_SANS}`;
-    ctx.fillText(row.label, PAD_X, curY);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = row.bold ? '#e8be4f' : '#f3f4f6';
-    ctx.font = `${row.bold ? 700 : 600} 14px ${FONT_SANS}`;
-    ctx.fillText(row.value, W - PAD_X, curY);
-    curY += 25;
+  function divider(y) {
+    c.save();
+    c.shadowColor='#f2b33170';
+    c.shadowBlur=12;
+    for (const x of [72,440]) {
+      const stops=['#af792000','#be852f','#ffea98','#cb9740','#e2bc65'];
+      c.fillStyle=gradient(x,y,x+304,y,...(x===72?stops:stops.reverse()));
+      c.fillRect(x,y-1,304,2);
+    }
+    c.translate(408,y);
+    c.rotate(Math.PI/4);
+    c.fillStyle=gradient(-11,11,11,-11,'#fff5ab','#e6a839','#fff0a0');
+    c.fillRect(-11,-11,22,22);
+    c.restore();
   }
+  c.fillStyle=gradient(0,0,0,H,'#0c0c0c','#050505','#080808','#030303');
+  c.fillRect(0,0,W,H);
+  for(let i=0;i<2400;i++) {
+    const x=(i*137.27)%W, y=(i*89.63)%H;
+    c.strokeStyle=gradient(x,y,x+92,y-92,'#ffffff00','#ffffff04','#ffffff00');
+    c.beginPath(); c.moveTo(x,y); c.lineTo(x+92,y-92); c.stroke();
+  }
+  c.strokeStyle=gradient(0,0,W,H,'#ffe997','#bb802c','#ffe896','#bb802c','#ffdf7f');
+  for(const [x,y,r,width] of [[22,18,38,3],[31,25,30,1.5]]) {
+    drawRoundedRect(c,x,y,W-2*x,H-2*y-6,r);
+    c.lineWidth=width; c.stroke();
+  }
+  // The bundled 1620 x 971 transparent asset contains the full wordmark.
+  // Sample only its emblem so the two lines below can be spaced independently.
+  if(logoImg) {
+    c.save();
+    c.shadowColor='#e6992544'; c.shadowBlur=26;
+    const sx=logoImg.width/1620, sy=logoImg.height/971;
+    c.drawImage(logoImg,531*sx,22*sy,630*sx,630*sy,267,29,282,282);
+    c.restore();
+  }
+  text('HAMDAN TRADERS',408,374,'700 64px '+serif,
+    gradient(0,329,0,376,'#fff1a7','#fbd876','#c78830'),'center',628,1);
+  text('QUALITY • TRUST • TASTE',411,425,'700 28px '+sans,gold,'center',516,6);
+  divider(471);
+  drawPhoneIcon(c,136,501,44,gold);
+  text('0300-2970372',194,533,'27px '+sans,white,'left',176);
+  c.fillStyle=cream; c.fillRect(399,510,2,27);
+  drawTruckIcon(c,435,501,44,gold);
+  text('Delivery Available',495,533,'27px '+sans,white,'left',184);
+  divider(575);
 
-  curY += 6;
-
-  // 9. Highlighted TOTAL Metallic Gold Foil Bar
-  const barH = 50;
-  ctx.save();
-  ctx.shadowColor = 'rgba(232, 188, 74, 0.28)';
-  ctx.shadowBlur = 16;
-  const goldGrad = ctx.createLinearGradient(PAD_X, curY, W - PAD_X, curY);
-  goldGrad.addColorStop(0, '#fae08c');
-  goldGrad.addColorStop(0.28, '#e5b73b');
-  goldGrad.addColorStop(0.5, '#f8db7a');
-  goldGrad.addColorStop(0.76, '#d4a124');
-  goldGrad.addColorStop(1, '#ecc352');
-  ctx.fillStyle = goldGrad;
-  drawRoundedRect(ctx, PAD_X, curY, INNER_W, barH, 10);
-  ctx.fill();
-  ctx.restore();
-
-  // Subtle inner highlight border on TOTAL bar
-  ctx.strokeStyle = 'rgba(255, 240, 180, 0.55)';
-  ctx.lineWidth = 0.8;
-  drawRoundedRect(ctx, PAD_X + 0.5, curY + 0.5, INNER_W - 1, barH - 1, 9.5);
-  ctx.stroke();
-
-  const barCenterY = curY + barH / 2;
-  ctx.fillStyle = '#111111';
-  ctx.font = `700 12.5px ${FONT_SANS}`;
-  drawSpacedText(ctx, 'TOTAL', PAD_X + 18, barCenterY, 2.2, 'left');
-
-  // Vertical dark separator inside TOTAL bar
-  const sepX = PAD_X + 94;
-  ctx.strokeStyle = 'rgba(17, 17, 17, 0.65)';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(sepX, curY + 12);
-  ctx.lineTo(sepX, curY + barH - 12);
-  ctx.stroke();
-
-  ctx.textAlign = 'right';
-  ctx.font = `700 22px ${FONT_SERIF}`;
-  ctx.fillText(`Rs. ${Number(data.grandTotal || 0).toLocaleString()}`, W - PAD_X - 18, barCenterY);
-
-  curY += barH + 22;
-
-  // 10. Status pill
-  const statusUpper = data.status === 'PAID' ? 'PAID' : data.status === 'PARTIAL' ? 'PARTIAL' : 'UNPAID';
-  const statusColors =
-    statusUpper === 'PAID'
-      ? { text: '#4ade80', border: 'rgba(74, 222, 128, 0.75)', bg: 'rgba(34, 197, 94, 0.1)' }
-      : statusUpper === 'PARTIAL'
-      ? { text: '#fbbf24', border: 'rgba(251, 191, 36, 0.75)', bg: 'rgba(245, 158, 11, 0.1)' }
-      : { text: '#ff6b6b', border: 'rgba(255, 107, 107, 0.78)', bg: 'rgba(239, 68, 68, 0.08)' };
-
-  const pillW = statusUpper === 'PARTIAL' ? 116 : 104;
-  const pillH = 30;
-  const pillX = (W - pillW) / 2;
-
-  ctx.fillStyle = statusColors.bg;
-  drawRoundedRect(ctx, pillX, curY, pillW, pillH, 15);
-  ctx.fill();
-
-  ctx.strokeStyle = statusColors.border;
-  ctx.lineWidth = 1;
-  drawRoundedRect(ctx, pillX, curY, pillW, pillH, 15);
-  ctx.stroke();
-
-  ctx.fillStyle = statusColors.text;
-  ctx.font = `700 11.5px ${FONT_SANS}`;
-  drawSpacedText(ctx, statusUpper, W / 2, curY + pillH / 2 + 0.5, 2.2, 'center');
-
-  curY += pillH + 26;
-
-  // 11. Footer (Gold italic tagline + flanked gold hairlines around Thank You)
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#edd07a';
-  ctx.font = `italic 700 14px ${FONT_SERIF}`;
-  ctx.fillText('Behtareen Taste, Hamesha Aapke Sath!', W / 2, curY);
-  curY += 20;
-
-  const thankText = 'Thank you for your business.';
-  ctx.font = `400 12.5px ${FONT_SERIF}`;
-  const thankW = ctx.measureText(thankText).width;
-  ctx.fillStyle = '#e5e7eb';
-  ctx.fillText(thankText, W / 2, curY);
-
-  // Left & right fading gold hairlines flanking "Thank you for your business."
-  const tlEnd = W / 2 - thankW / 2 - 10;
-  const tlGrad = ctx.createLinearGradient(PAD_X + 6, curY, tlEnd, curY);
-  tlGrad.addColorStop(0, 'rgba(212, 175, 55, 0.04)');
-  tlGrad.addColorStop(1, 'rgba(212, 175, 55, 0.5)');
-  ctx.strokeStyle = tlGrad;
-  ctx.lineWidth = 0.9;
-  ctx.beginPath();
-  ctx.moveTo(PAD_X + 6, curY);
-  ctx.lineTo(tlEnd, curY);
-  ctx.stroke();
-
-  const trStart = W / 2 + thankW / 2 + 10;
-  const trGrad = ctx.createLinearGradient(trStart, curY, W - PAD_X - 6, curY);
-  trGrad.addColorStop(0, 'rgba(212, 175, 55, 0.5)');
-  trGrad.addColorStop(1, 'rgba(212, 175, 55, 0.04)');
-  ctx.strokeStyle = trGrad;
-  ctx.beginPath();
-  ctx.moveTo(trStart, curY);
-  ctx.lineTo(W - PAD_X - 6, curY);
-  ctx.stroke();
-
-  curY += 22;
-
-  // 12. Powered By : azanasghar.me + yellow curved arrow under azanasghar.me
-  const prefixText = 'Powered By : ';
-  const domainText = 'azanasghar.me';
-  ctx.textAlign = 'left';
-
-  ctx.font = `500 11.5px ${FONT_SANS}`;
-  const prefixW = ctx.measureText(prefixText).width;
-  ctx.font = `700 12px ${FONT_SANS}`;
-  const domainW = ctx.measureText(domainText).width;
-
-  const totalTextW = prefixW + domainW;
-  const startX = (W - totalTextW) / 2;
-  const domainX = startX + prefixW;
-
-  ctx.fillStyle = '#9ca3af';
-  ctx.font = `500 11.5px ${FONT_SANS}`;
-  ctx.fillText(prefixText, startX, curY);
-
-  ctx.fillStyle = '#f3f4f6';
-  ctx.font = `700 12px ${FONT_SANS}`;
-  ctx.fillText(domainText, domainX, curY);
-
-  // Curved yellow/gold arrow right under azanasghar.me
-  const arrowStartX = domainX + 2;
-  const arrowEndX = domainX + domainW - 1;
-  const arrowStartY = curY + 9;
-  const arrowEndY = curY + 10;
-  const arrowCtrlX = (arrowStartX + arrowEndX) / 2;
-  const arrowCtrlY = curY + 21;
-
-  const arrowGrad = ctx.createLinearGradient(arrowStartX, arrowStartY, arrowEndX, arrowEndY);
-  arrowGrad.addColorStop(0, '#c79c29');
-  arrowGrad.addColorStop(0.5, '#e2be47');
-  arrowGrad.addColorStop(1, '#facc15');
-
-  ctx.save();
-  ctx.strokeStyle = arrowGrad;
-  ctx.lineWidth = 2;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  // Curved shaft
-  ctx.beginPath();
-  ctx.moveTo(arrowStartX, arrowStartY);
-  ctx.quadraticCurveTo(arrowCtrlX, arrowCtrlY, arrowEndX, arrowEndY);
-  ctx.stroke();
-
-  // Arrowhead at the right end aligned with the curve tangent
-  const tx = arrowEndX - arrowCtrlX;
-  const ty = arrowEndY - arrowCtrlY;
-  const angle = Math.atan2(ty, tx);
-  const headLen = 5.5;
-
-  ctx.beginPath();
-  ctx.moveTo(arrowEndX, arrowEndY);
-  ctx.lineTo(
-    arrowEndX - headLen * Math.cos(angle - Math.PI / 5),
-    arrowEndY - headLen * Math.sin(angle - Math.PI / 5)
-  );
-  ctx.moveTo(arrowEndX, arrowEndY);
-  ctx.lineTo(
-    arrowEndX - headLen * Math.cos(angle + Math.PI / 5),
-    arrowEndY - headLen * Math.sin(angle + Math.PI / 5)
-  );
-  ctx.stroke();
-  ctx.restore();
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error('Could not generate receipt PNG'));
-    }, 'image/png');
-  });
+  let y=641;
+  for(const row of preparedMeta) {
+    text(row.label,72,y,'700 32px '+serif,gold,'left',186);
+    for(const line of row.lines) {
+      text(line,270,y,(row.label==='Category'?'700 ':'')+'29px '+sans,white,'left',474);
+      y+=35;
+    }
+    y+=11;
+  }
+  divider(table);
+  function columns(values,baseline,font,color) {
+    text(values[0],COL_RATE_X,baseline,font,color,'center',136);
+    text(values[1],COL_QTY_X,baseline,font,color,'center',86);
+    text(values[2],COL_AMT_X,baseline,font,color,'right',144);
+  }
+  text('ITEM',72,table+59,'700 28px '+serif,gold);
+  columns(['RATE','QTY','AMOUNT'],table+59,'700 28px '+serif,gold);
+  y=table+78;
+  rule(60,756,y);
+  for(const item of preparedItems) {
+    columns([item.rate,item.qty,item.amount],y+43,'29px '+sans,white);
+    item.nameLines.forEach((line,i)=>text(line,72,y+43+i*36,'700 30px '+serif,white,'left',280));
+    y+=67+(item.nameLines.length-1)*36;
+    c.fillStyle='#94773f'; c.fillRect(72,y,672,1.5);
+  }
+  y=summary+68;
+  for(const row of summaryRows) {
+    const font=row.bold?'700 31px '+serif:'29px '+sans;
+    text(row.label,72,y,font,row.bold?gold:white);
+    text(row.value,744,y,font,row.bold?gold:white,'right',440);
+    y+=43;
+  }
+  drawRoundedRect(c,57,bar,702,98,29);
+  c.fillStyle=gradient(57,bar,759,bar+98,'#ffec90','#e3a632','#ffdf73','#f7c451','#d59728','#edb646','#ffd66a');
+  c.fill(); c.lineWidth=2; c.strokeStyle='#ffdf82'; c.stroke();
+  text('TOTAL',97,bar+62,'700 37px '+serif,'#080604');
+  c.fillStyle='#100905'; c.fillRect(280,bar+23,4,54);
+  text('Rs. '+Number(data.grandTotal||0).toLocaleString('en-US'),733,bar+68,'700 53px '+serif,'#080604','right',425);
+  const status = ['PAID','PARTIAL'].includes(data.status)?data.status:'UNPAID';
+  const ink = {PAID:'#50d994',PARTIAL:gold,UNPAID:'#ef5258'}[status];
+  drawRoundedRect(c,298,bar+126,220,58,29);
+  c.strokeStyle=ink; c.stroke();
+  text(status,408,bar+166,'700 31px '+sans,ink,'center',198,2);
+  text('Behtareen Taste, Hamesha Aapke Sath!',408,bar+236,'italic 700 31px '+serif,gold,'center',508);
+  rule(98,241,bar+266); rule(575,718,bar+266);
+  text('Thank you for your business.',408,bar+277,'27px '+serif,cream,'center',322);
+  const footerY = bar + 318;
+  text('-- Powered By: azanasghar.me --',408,footerY,'26px '+serif,cream,'center');
+  c.save();
+  c.font = '26px '+serif;
+  const fullFooterW = c.measureText('-- Powered By: azanasghar.me --').width;
+  const prefixFooterW = c.measureText('-- Powered By: ').width;
+  const domainFooterW = c.measureText('azanasghar.me').width;
+  const aStartX = (408 - fullFooterW / 2) + prefixFooterW + 2;
+  const aEndX = aStartX + domainFooterW - 2;
+  const aStartY = footerY + 12;
+  const aEndY = footerY + 13;
+  const aCtrlX = (aStartX + aEndX) / 2;
+  const aCtrlY = footerY + 34;
+  c.strokeStyle = gradient(aStartX, aStartY, aEndX, aEndY, '#c79c29', '#f1c762', '#facc15');
+  c.lineWidth = 3.5;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(aStartX, aStartY);
+  c.quadraticCurveTo(aCtrlX, aCtrlY, aEndX, aEndY);
+  c.stroke();
+  const aAngle = Math.atan2(aEndY - aCtrlY, aEndX - aCtrlX);
+  const aHead = 10;
+  c.beginPath();
+  c.moveTo(aEndX, aEndY);
+  c.lineTo(aEndX - aHead * Math.cos(aAngle - Math.PI / 5), aEndY - aHead * Math.sin(aAngle - Math.PI / 5));
+  c.moveTo(aEndX, aEndY);
+  c.lineTo(aEndX - aHead * Math.cos(aAngle + Math.PI / 5), aEndY - aHead * Math.sin(aAngle + Math.PI / 5));
+  c.stroke();
+  c.restore();
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Receipt PNG export failed')), 'image/png'));
 }
+
