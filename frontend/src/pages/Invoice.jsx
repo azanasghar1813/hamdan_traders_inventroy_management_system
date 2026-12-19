@@ -1,26 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
-import { FiPrinter, FiArrowLeft, FiShare2, FiEdit2, FiCopy, FiCheck, FiX, FiDownload, FiPhone } from 'react-icons/fi';
+import { FiPrinter, FiArrowLeft, FiShare2, FiEdit2, FiCopy, FiCheck, FiX, FiDownload } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { format } from 'date-fns';
-import QRCode from 'qrcode';
 import { preloadReceiptLogo, renderReceiptPngBlob } from '../utils/receiptCanvas';
-
-const PORTFOLIO_QR = QRCode.create('https://azanasghar.me', { errorCorrectionLevel: 'M' });
-const PORTFOLIO_QR_SIZE = PORTFOLIO_QR.modules.size;
-const PORTFOLIO_QR_PATH = (() => {
-  const data = PORTFOLIO_QR.modules.data;
-  let d = '';
-  for (let r = 0; r < PORTFOLIO_QR_SIZE; r++) {
-    for (let c = 0; c < PORTFOLIO_QR_SIZE; c++) {
-      if (data[r * PORTFOLIO_QR_SIZE + c]) {
-        d += `M${c},${r}h1v1h-1z`;
-      }
-    }
-  }
-  return d;
-})();
 
 const GoldDivider = () => (
   <div className="flex items-center justify-center my-3.5 px-1">
@@ -523,7 +507,7 @@ const Invoice = () => {
 
             {/* Footer */}
             <div
-              className="text-center space-y-1 pb-4"
+              className="text-center space-y-1 pb-1"
               style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
             >
               <p className="text-[14px] font-bold italic text-white">
@@ -532,46 +516,50 @@ const Invoice = () => {
               <p className="text-[12.5px] text-gray-300">
                 Thank you for your business.
               </p>
-            </div>
-
-            {/* Portfolio QR Gold Banner */}
-            <a
-              href="https://azanasghar.me"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-[10px] p-1.5 flex items-center gap-3 no-underline transition-opacity hover:opacity-95"
-              style={{
-                background: 'linear-gradient(90deg, #dcb842 0%, #c49727 100%)',
-                color: '#141416',
-                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-              }}
-            >
-              <div className="bg-white rounded-[7px] p-1 shrink-0 flex items-center justify-center w-[54px] h-[54px]">
-                <svg
-                  viewBox={`0 0 ${PORTFOLIO_QR_SIZE} ${PORTFOLIO_QR_SIZE}`}
-                  className="w-full h-full"
-                  shapeRendering="crispEdges"
-                  aria-label="QR code for azanasghar.me"
+              <div
+                className="pt-2 flex justify-center items-start text-[11.5px] leading-tight"
+                style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
+              >
+                <span className="font-medium text-gray-400 mr-1">Powered By :</span>
+                <a
+                  href="https://azanasghar.me"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-col items-center no-underline"
                 >
-                  <path d={PORTFOLIO_QR_PATH} fill="#111113" />
-                </svg>
+                  <span className="text-[12px] font-bold text-gray-100 hover:text-amber-300 transition-colors">
+                    azanasghar.me
+                  </span>
+                  <svg
+                    viewBox="0 0 96 16"
+                    className="w-full h-[14px] -mt-0.5 overflow-visible"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="goldCurvedArrow" x1="0" y1="0" x2="96" y2="0" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#c79c29" />
+                        <stop offset="50%" stopColor="#e2be47" />
+                        <stop offset="100%" stopColor="#facc15" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M 2 3 Q 48 16 93 4"
+                      stroke="url(#goldCurvedArrow)"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M 88 1.5 L 93.5 4 L 90 9"
+                      stroke="#facc15"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </a>
               </div>
-              <div className="min-w-0 text-left leading-none">
-                <p className="text-[8.5px] font-bold uppercase tracking-[0.13em] opacity-80">
-                  POWERED BY
-                </p>
-                <p className="text-[15.5px] font-extrabold tracking-tight text-[#141416] truncate mt-0.5">
-                  azanasghar.me
-                </p>
-                <p className="text-[9.5px] font-semibold opacity-90 mt-0.5">
-                  Apna software banwayein — scan karein
-                </p>
-                <p className="text-[10.5px] font-bold text-[#141416] mt-0.5 flex items-center gap-1">
-                  <FiPhone className="w-2.5 h-2.5 shrink-0" />
-                  <span>0342-7066034</span>
-                </p>
-              </div>
-            </a>
+            </div>
           </div>
         </div>
       </div>

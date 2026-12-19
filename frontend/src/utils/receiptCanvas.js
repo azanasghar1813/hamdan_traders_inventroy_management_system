@@ -1,7 +1,4 @@
 import { format } from 'date-fns';
-import QRCode from 'qrcode';
-
-const PORTFOLIO_QR = QRCode.create('https://azanasghar.me', { errorCorrectionLevel: 'M' });
 
 let cachedLogoPromise = null;
 
@@ -255,9 +252,9 @@ export async function renderReceiptPngBlob({
   y += 30; // status pill height
   y += 22; // gap before footer
   y += 42; // 2 footer lines
-  y += 14; // gap before QR banner
-  y += 66; // QR gold banner height
-  y += 18; // bottom padding
+  y += 4; // gap before Powered By
+  y += 30; // Powered By + curved yellow arrow
+  y += 20; // bottom padding
 
   const H = y;
 
@@ -455,62 +452,74 @@ export async function renderReceiptPngBlob({
   ctx.fillStyle = '#d1d5db';
   ctx.font = `400 12.5px ${FONT_SERIF}`;
   ctx.fillText('Thank you for your business.', W / 2, curY);
-  curY += 24;
+  curY += 22;
 
-  // 12. Portfolio QR Gold Banner
-  const qrBannerH = 66;
-  const qrBannerGrad = ctx.createLinearGradient(PAD_X, curY, W - PAD_X, curY);
-  qrBannerGrad.addColorStop(0, '#dcb842');
-  qrBannerGrad.addColorStop(1, '#c49727');
-  ctx.fillStyle = qrBannerGrad;
-  drawRoundedRect(ctx, PAD_X, curY, INNER_W, qrBannerH, 10);
-  ctx.fill();
-
-  // White QR box on left
-  const qrBoxSize = 54;
-  const qrBoxX = PAD_X + 6;
-  const qrBoxY = curY + (qrBannerH - qrBoxSize) / 2;
-  ctx.fillStyle = '#ffffff';
-  drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 7);
-  ctx.fill();
-
-  // Draw crisp QR modules
-  const qrSize = PORTFOLIO_QR.modules.size;
-  const qrData = PORTFOLIO_QR.modules.data;
-  const qrPad = 4;
-  const cellSize = (qrBoxSize - qrPad * 2) / qrSize;
-  ctx.fillStyle = '#111113';
-  for (let r = 0; r < qrSize; r++) {
-    for (let c = 0; c < qrSize; c++) {
-      if (qrData[r * qrSize + c]) {
-        ctx.fillRect(
-          qrBoxX + qrPad + c * cellSize,
-          qrBoxY + qrPad + r * cellSize,
-          Math.ceil(cellSize * 100) / 100,
-          Math.ceil(cellSize * 100) / 100
-        );
-      }
-    }
-  }
-
-  // Right-side text inside QR Banner
-  const textX = qrBoxX + qrBoxSize + 12;
+  // 12. Powered By : azanasghar.me + yellow curved arrow under azanasghar.me
+  const prefixText = 'Powered By : ';
+  const domainText = 'azanasghar.me';
   ctx.textAlign = 'left';
-  ctx.fillStyle = 'rgba(20, 20, 22, 0.82)';
-  ctx.font = `700 8.5px ${FONT_SANS}`;
-  drawSpacedText(ctx, 'POWERED BY', textX, curY + 12, 1.3, 'left');
 
-  ctx.fillStyle = '#141416';
-  ctx.font = `800 15.5px ${FONT_SANS}`;
-  ctx.fillText('azanasghar.me', textX, curY + 26);
+  ctx.font = `500 11.5px ${FONT_SANS}`;
+  const prefixW = ctx.measureText(prefixText).width;
+  ctx.font = `700 12px ${FONT_SANS}`;
+  const domainW = ctx.measureText(domainText).width;
 
-  ctx.fillStyle = 'rgba(20, 20, 22, 0.88)';
-  ctx.font = `600 9.5px ${FONT_SANS}`;
-  ctx.fillText('Apna software banwayein — scan karein', textX, curY + 41);
+  const totalTextW = prefixW + domainW;
+  const startX = (W - totalTextW) / 2;
+  const domainX = startX + prefixW;
 
-  ctx.fillStyle = '#141416';
-  ctx.font = `700 10.5px ${FONT_SANS}`;
-  ctx.fillText('☎ 0342-7066034', textX, curY + 54);
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = `500 11.5px ${FONT_SANS}`;
+  ctx.fillText(prefixText, startX, curY);
+
+  ctx.fillStyle = '#f3f4f6';
+  ctx.font = `700 12px ${FONT_SANS}`;
+  ctx.fillText(domainText, domainX, curY);
+
+  // Curved yellow/gold arrow right under azanasghar.me
+  const arrowStartX = domainX + 2;
+  const arrowEndX = domainX + domainW - 1;
+  const arrowStartY = curY + 9;
+  const arrowEndY = curY + 10;
+  const arrowCtrlX = (arrowStartX + arrowEndX) / 2;
+  const arrowCtrlY = curY + 21;
+
+  const arrowGrad = ctx.createLinearGradient(arrowStartX, arrowStartY, arrowEndX, arrowEndY);
+  arrowGrad.addColorStop(0, '#c79c29');
+  arrowGrad.addColorStop(0.5, '#e2be47');
+  arrowGrad.addColorStop(1, '#facc15');
+
+  ctx.save();
+  ctx.strokeStyle = arrowGrad;
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Curved shaft
+  ctx.beginPath();
+  ctx.moveTo(arrowStartX, arrowStartY);
+  ctx.quadraticCurveTo(arrowCtrlX, arrowCtrlY, arrowEndX, arrowEndY);
+  ctx.stroke();
+
+  // Arrowhead at the right end aligned with the curve tangent
+  const tx = arrowEndX - arrowCtrlX;
+  const ty = arrowEndY - arrowCtrlY;
+  const angle = Math.atan2(ty, tx);
+  const headLen = 5.5;
+
+  ctx.beginPath();
+  ctx.moveTo(arrowEndX, arrowEndY);
+  ctx.lineTo(
+    arrowEndX - headLen * Math.cos(angle - Math.PI / 5),
+    arrowEndY - headLen * Math.sin(angle - Math.PI / 5)
+  );
+  ctx.moveTo(arrowEndX, arrowEndY);
+  ctx.lineTo(
+    arrowEndX - headLen * Math.cos(angle + Math.PI / 5),
+    arrowEndY - headLen * Math.sin(angle + Math.PI / 5)
+  );
+  ctx.stroke();
+  ctx.restore();
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
