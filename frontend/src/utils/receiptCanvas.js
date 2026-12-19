@@ -77,13 +77,13 @@ function drawGoldDiamondDivider(ctx, y, cardWidth, padX) {
   const centerX = cardWidth / 2;
   const lineStart = padX + 4;
   const lineEnd = cardWidth - padX - 4;
-  const gap = 12;
+  const gap = 14;
 
-  // Left fading gold line
+  // Left fading bright gold line
   const leftGrad = ctx.createLinearGradient(lineStart, y, centerX - gap, y);
-  leftGrad.addColorStop(0, 'rgba(212, 175, 55, 0.05)');
-  leftGrad.addColorStop(0.5, 'rgba(212, 175, 55, 0.45)');
-  leftGrad.addColorStop(1, 'rgba(212, 175, 55, 0.75)');
+  leftGrad.addColorStop(0, 'rgba(232, 188, 74, 0.04)');
+  leftGrad.addColorStop(0.5, 'rgba(232, 188, 74, 0.5)');
+  leftGrad.addColorStop(1, 'rgba(248, 214, 112, 0.9)');
   ctx.strokeStyle = leftGrad;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -91,24 +91,52 @@ function drawGoldDiamondDivider(ctx, y, cardWidth, padX) {
   ctx.lineTo(centerX - gap, y);
   ctx.stroke();
 
-  // Right fading gold line
+  // Right fading bright gold line
   const rightGrad = ctx.createLinearGradient(centerX + gap, y, lineEnd, y);
-  rightGrad.addColorStop(0, 'rgba(212, 175, 55, 0.75)');
-  rightGrad.addColorStop(0.5, 'rgba(212, 175, 55, 0.45)');
-  rightGrad.addColorStop(1, 'rgba(212, 175, 55, 0.05)');
+  rightGrad.addColorStop(0, 'rgba(248, 214, 112, 0.9)');
+  rightGrad.addColorStop(0.5, 'rgba(232, 188, 74, 0.5)');
+  rightGrad.addColorStop(1, 'rgba(232, 188, 74, 0.04)');
   ctx.strokeStyle = rightGrad;
   ctx.beginPath();
   ctx.moveTo(centerX + gap, y);
   ctx.lineTo(lineEnd, y);
   ctx.stroke();
 
-  // Center gold diamond
-  const d = 4;
+  // Center glowing gold diamond
+  const d = 5.5;
   ctx.save();
   ctx.translate(centerX, y);
   ctx.rotate(Math.PI / 4);
-  ctx.fillStyle = '#d4af37';
+  ctx.shadowColor = 'rgba(245, 200, 75, 0.75)';
+  ctx.shadowBlur = 7;
+  ctx.fillStyle = '#f5d06a';
   ctx.fillRect(-d / 2, -d / 2, d, d);
+  ctx.restore();
+}
+
+function drawPhoneIcon(ctx, x, y, size, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 24, size / 24);
+  ctx.fillStyle = color;
+  // Classic solid phone handset path
+  const p = new Path2D(
+    'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'
+  );
+  ctx.fill(p);
+  ctx.restore();
+}
+
+function drawTruckIcon(ctx, x, y, size, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 24, size / 24);
+  ctx.fillStyle = color;
+  // Classic solid delivery truck path
+  const p = new Path2D(
+    'M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z'
+  );
+  ctx.fill(p);
   ctx.restore();
 }
 
@@ -266,26 +294,49 @@ export async function renderReceiptPngBlob({
   ctx.scale(SCALE, SCALE);
   ctx.textBaseline = 'middle';
 
-  // 1. Background gradient
+  // 1. Deep obsidian velvet black background
   const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-  bgGrad.addColorStop(0, '#18181b');
-  bgGrad.addColorStop(0.5, '#141416');
-  bgGrad.addColorStop(1, '#111113');
+  bgGrad.addColorStop(0, '#090807');
+  bgGrad.addColorStop(0.35, '#070708');
+  bgGrad.addColorStop(0.75, '#050506');
+  bgGrad.addColorStop(1, '#090806');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Outer gold frame
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.36)';
-  ctx.lineWidth = 1;
-  drawRoundedRect(ctx, 10, 10, W - 20, H - 20, 14);
+  // Subtle ambient warm gold glow behind logo
+  const glowGrad = ctx.createRadialGradient(W / 2, 110, 10, W / 2, 110, 180);
+  glowGrad.addColorStop(0, 'rgba(235, 190, 70, 0.14)');
+  glowGrad.addColorStop(0.6, 'rgba(212, 175, 55, 0.04)');
+  glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(0, 0, W, 300);
+
+  // 2. Vibrant double metallic gold frame
+  ctx.strokeStyle = 'rgba(245, 200, 66, 0.55)';
+  ctx.lineWidth = 1.2;
+  drawRoundedRect(ctx, 6, 6, W - 12, H - 12, 16);
   ctx.stroke();
+
+  const frameGrad = ctx.createLinearGradient(0, 0, W, H);
+  frameGrad.addColorStop(0, 'rgba(255, 224, 115, 0.98)');
+  frameGrad.addColorStop(0.35, 'rgba(235, 185, 45, 0.78)');
+  frameGrad.addColorStop(0.65, 'rgba(255, 220, 100, 0.95)');
+  frameGrad.addColorStop(1, 'rgba(220, 170, 35, 0.8)');
+  ctx.save();
+  ctx.strokeStyle = frameGrad;
+  ctx.lineWidth = 1.5;
+  ctx.shadowColor = 'rgba(245, 198, 55, 0.45)';
+  ctx.shadowBlur = 6;
+  drawRoundedRect(ctx, 11, 11, W - 22, H - 22, 12);
+  ctx.stroke();
+  ctx.restore();
 
   // 3. Logo
   let curY = 24;
   if (logoImg) {
     ctx.drawImage(logoImg, (W - logoW) / 2, curY, logoW, logoH);
   } else {
-    ctx.fillStyle = '#d4af37';
+    ctx.fillStyle = '#f2ca5b';
     ctx.font = `bold 22px ${FONT_SERIF}`;
     ctx.textAlign = 'center';
     ctx.fillText('HAMDAN TRADERS', W / 2, curY + 55);
@@ -296,11 +347,40 @@ export async function renderReceiptPngBlob({
   drawGoldDiamondDivider(ctx, curY, W, PAD_X);
   curY += 24;
 
-  // 4. Contact strip
+  // 4. Contact strip with small gold icons & vertical divider
+  ctx.font = `600 12.5px ${FONT_SANS}`;
+  const phoneText = '0300-2970372';
+  const deliveryText = 'Delivery Available';
+  const iconSize = 14;
+  const phoneTextW = ctx.measureText(phoneText).width;
+  const deliveryTextW = ctx.measureText(deliveryText).width;
+  const phoneBlockW = iconSize + 6 + phoneTextW;
+  const deliveryBlockW = iconSize + 7 + deliveryTextW;
+  const sepGap = 14;
+  const contactTotalW = phoneBlockW + sepGap + 1 + sepGap + deliveryBlockW;
+  let cx = (W - contactTotalW) / 2;
+
+  drawPhoneIcon(ctx, cx, curY - iconSize / 2, iconSize, '#e8be4f');
+  cx += iconSize + 6;
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#f3f4f6';
-  ctx.font = `600 13px ${FONT_SANS}`;
-  ctx.textAlign = 'center';
-  ctx.fillText('☎ 0300-2970372   •   Delivery Available', W / 2, curY);
+  ctx.fillText(phoneText, cx, curY);
+  cx += phoneTextW + sepGap;
+
+  // Vertical separator
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx, curY - 7);
+  ctx.lineTo(cx, curY + 7);
+  ctx.stroke();
+  cx += 1 + sepGap;
+
+  drawTruckIcon(ctx, cx, curY - (iconSize + 1) / 2, iconSize + 1, '#e8be4f');
+  cx += iconSize + 7;
+  ctx.fillStyle = '#f3f4f6';
+  ctx.fillText(deliveryText, cx, curY);
+
   curY += 24;
 
   // Divider 2
@@ -310,12 +390,12 @@ export async function renderReceiptPngBlob({
   // 5. Metadata rows
   for (const row of preparedMeta) {
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#c9a959';
-    ctx.font = `500 14px ${FONT_SANS}`;
+    ctx.fillStyle = '#e5bc4f';
+    ctx.font = `600 14px ${FONT_SANS}`;
     ctx.fillText(row.label, PAD_X, curY);
 
-    ctx.fillStyle = '#f3f4f6';
-    ctx.font = `600 14px ${FONT_SANS}`;
+    ctx.fillStyle = row.label === 'Category' ? '#ffffff' : '#f3f4f6';
+    ctx.font = `${row.label === 'Category' ? 700 : 500} 14px ${FONT_SANS}`;
     row.lines.forEach((line, idx) => {
       ctx.fillText(line, PAD_X + META_LABEL_W, curY + idx * 19);
     });
@@ -328,7 +408,7 @@ export async function renderReceiptPngBlob({
   curY += 22;
 
   // 6. Items table header
-  ctx.fillStyle = '#c9a959';
+  ctx.fillStyle = '#e5bc4f';
   ctx.font = `700 11.5px ${FONT_SANS}`;
   drawSpacedText(ctx, 'ITEM', PAD_X, curY, 1.2, 'left');
   drawSpacedText(ctx, 'RATE', COL_RATE_X, curY, 1.2, 'center');
@@ -336,7 +416,7 @@ export async function renderReceiptPngBlob({
   drawSpacedText(ctx, 'AMOUNT', COL_AMT_X, curY, 1.2, 'right');
 
   curY += 13;
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.34)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(PAD_X, curY);
@@ -347,7 +427,7 @@ export async function renderReceiptPngBlob({
 
   // 7. Items rows
   for (const item of preparedItems) {
-    ctx.fillStyle = '#f3f4f6';
+    ctx.fillStyle = '#ffffff';
     ctx.font = `600 14px ${FONT_SANS}`;
     ctx.textAlign = 'left';
     item.nameLines.forEach((line, idx) => {
@@ -355,18 +435,20 @@ export async function renderReceiptPngBlob({
     });
 
     ctx.textAlign = 'center';
+    ctx.fillStyle = '#f3f4f6';
     ctx.font = `500 13.5px ${FONT_SANS}`;
     ctx.fillText(item.rate, COL_RATE_X, curY);
     ctx.fillText(item.qty, COL_QTY_X, curY);
 
     ctx.textAlign = 'right';
+    ctx.fillStyle = '#f5f5f5';
     ctx.font = `600 14px ${FONT_SANS}`;
     ctx.fillText(item.amount, COL_AMT_X, curY);
 
     const rowHeight = Math.max(1, item.nameLines.length) * 18;
     curY += rowHeight + 8;
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.18)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(PAD_X, curY);
@@ -378,15 +460,15 @@ export async function renderReceiptPngBlob({
 
   curY += 4;
 
-  // 8. Summary rows
+  // 8. Summary rows (Balance highlighted in bright metallic gold)
   for (const row of summaryRows) {
     ctx.textAlign = 'left';
-    ctx.fillStyle = row.bold ? '#ffffff' : '#d1d5db';
+    ctx.fillStyle = row.bold ? '#e8be4f' : '#d1d5db';
     ctx.font = `${row.bold ? 700 : 500} 14px ${FONT_SANS}`;
     ctx.fillText(row.label, PAD_X, curY);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = row.bold ? '#ffffff' : '#f3f4f6';
+    ctx.fillStyle = row.bold ? '#e8be4f' : '#f3f4f6';
     ctx.font = `${row.bold ? 700 : 600} 14px ${FONT_SANS}`;
     ctx.fillText(row.value, W - PAD_X, curY);
     curY += 25;
@@ -394,23 +476,45 @@ export async function renderReceiptPngBlob({
 
   curY += 6;
 
-  // 9. Highlighted TOTAL pill bar
+  // 9. Highlighted TOTAL Metallic Gold Foil Bar
   const barH = 50;
+  ctx.save();
+  ctx.shadowColor = 'rgba(232, 188, 74, 0.28)';
+  ctx.shadowBlur = 16;
   const goldGrad = ctx.createLinearGradient(PAD_X, curY, W - PAD_X, curY);
-  goldGrad.addColorStop(0, '#e2be47');
-  goldGrad.addColorStop(1, '#c79c29');
+  goldGrad.addColorStop(0, '#fae08c');
+  goldGrad.addColorStop(0.28, '#e5b73b');
+  goldGrad.addColorStop(0.5, '#f8db7a');
+  goldGrad.addColorStop(0.76, '#d4a124');
+  goldGrad.addColorStop(1, '#ecc352');
   ctx.fillStyle = goldGrad;
   drawRoundedRect(ctx, PAD_X, curY, INNER_W, barH, 10);
   ctx.fill();
+  ctx.restore();
+
+  // Subtle inner highlight border on TOTAL bar
+  ctx.strokeStyle = 'rgba(255, 240, 180, 0.55)';
+  ctx.lineWidth = 0.8;
+  drawRoundedRect(ctx, PAD_X + 0.5, curY + 0.5, INNER_W - 1, barH - 1, 9.5);
+  ctx.stroke();
 
   const barCenterY = curY + barH / 2;
-  ctx.fillStyle = '#141416';
+  ctx.fillStyle = '#111111';
   ctx.font = `700 12.5px ${FONT_SANS}`;
-  drawSpacedText(ctx, 'TOTAL', PAD_X + 16, barCenterY, 2.2, 'left');
+  drawSpacedText(ctx, 'TOTAL', PAD_X + 18, barCenterY, 2.2, 'left');
+
+  // Vertical dark separator inside TOTAL bar
+  const sepX = PAD_X + 94;
+  ctx.strokeStyle = 'rgba(17, 17, 17, 0.65)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(sepX, curY + 12);
+  ctx.lineTo(sepX, curY + barH - 12);
+  ctx.stroke();
 
   ctx.textAlign = 'right';
   ctx.font = `700 22px ${FONT_SERIF}`;
-  ctx.fillText(`Rs. ${Number(data.grandTotal || 0).toLocaleString()}`, W - PAD_X - 16, barCenterY);
+  ctx.fillText(`Rs. ${Number(data.grandTotal || 0).toLocaleString()}`, W - PAD_X - 18, barCenterY);
 
   curY += barH + 22;
 
@@ -418,10 +522,10 @@ export async function renderReceiptPngBlob({
   const statusUpper = data.status === 'PAID' ? 'PAID' : data.status === 'PARTIAL' ? 'PARTIAL' : 'UNPAID';
   const statusColors =
     statusUpper === 'PAID'
-      ? { text: '#4ade80', border: 'rgba(74, 222, 128, 0.7)', bg: 'rgba(34, 197, 94, 0.1)' }
+      ? { text: '#4ade80', border: 'rgba(74, 222, 128, 0.75)', bg: 'rgba(34, 197, 94, 0.1)' }
       : statusUpper === 'PARTIAL'
-      ? { text: '#fbbf24', border: 'rgba(251, 191, 36, 0.7)', bg: 'rgba(245, 158, 11, 0.1)' }
-      : { text: '#f87171', border: 'rgba(248, 113, 113, 0.7)', bg: 'rgba(239, 68, 68, 0.08)' };
+      ? { text: '#fbbf24', border: 'rgba(251, 191, 36, 0.75)', bg: 'rgba(245, 158, 11, 0.1)' }
+      : { text: '#ff6b6b', border: 'rgba(255, 107, 107, 0.78)', bg: 'rgba(239, 68, 68, 0.08)' };
 
   const pillW = statusUpper === 'PARTIAL' ? 116 : 104;
   const pillH = 30;
@@ -442,16 +546,41 @@ export async function renderReceiptPngBlob({
 
   curY += pillH + 26;
 
-  // 11. Footer
+  // 11. Footer (Gold italic tagline + flanked gold hairlines around Thank You)
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#edd07a';
   ctx.font = `italic 700 14px ${FONT_SERIF}`;
   ctx.fillText('Behtareen Taste, Hamesha Aapke Sath!', W / 2, curY);
   curY += 20;
 
-  ctx.fillStyle = '#d1d5db';
+  const thankText = 'Thank you for your business.';
   ctx.font = `400 12.5px ${FONT_SERIF}`;
-  ctx.fillText('Thank you for your business.', W / 2, curY);
+  const thankW = ctx.measureText(thankText).width;
+  ctx.fillStyle = '#e5e7eb';
+  ctx.fillText(thankText, W / 2, curY);
+
+  // Left & right fading gold hairlines flanking "Thank you for your business."
+  const tlEnd = W / 2 - thankW / 2 - 10;
+  const tlGrad = ctx.createLinearGradient(PAD_X + 6, curY, tlEnd, curY);
+  tlGrad.addColorStop(0, 'rgba(212, 175, 55, 0.04)');
+  tlGrad.addColorStop(1, 'rgba(212, 175, 55, 0.5)');
+  ctx.strokeStyle = tlGrad;
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(PAD_X + 6, curY);
+  ctx.lineTo(tlEnd, curY);
+  ctx.stroke();
+
+  const trStart = W / 2 + thankW / 2 + 10;
+  const trGrad = ctx.createLinearGradient(trStart, curY, W - PAD_X - 6, curY);
+  trGrad.addColorStop(0, 'rgba(212, 175, 55, 0.5)');
+  trGrad.addColorStop(1, 'rgba(212, 175, 55, 0.04)');
+  ctx.strokeStyle = trGrad;
+  ctx.beginPath();
+  ctx.moveTo(trStart, curY);
+  ctx.lineTo(W - PAD_X - 6, curY);
+  ctx.stroke();
+
   curY += 22;
 
   // 12. Powered By : azanasghar.me + yellow curved arrow under azanasghar.me
