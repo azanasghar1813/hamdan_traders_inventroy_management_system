@@ -326,7 +326,7 @@ const Invoice = () => {
           className="mx-auto rounded-[18px] p-1.5 shadow-2xl relative overflow-hidden"
           style={{
             width: '100%',
-            maxWidth: '420px',
+            maxWidth: '365px',
             background: 'linear-gradient(180deg, #090807 0%, #070708 35%, #050506 75%, #090806 100%)',
             border: '1.2px solid rgba(245, 200, 66, 0.55)',
             fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -334,7 +334,7 @@ const Invoice = () => {
         >
           {/* Ambient warm gold glow behind logo */}
           <div
-            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-80 h-64 rounded-full"
+            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-72 h-56 rounded-full"
             style={{
               background: 'radial-gradient(circle, rgba(235, 190, 70, 0.14) 0%, rgba(212, 175, 55, 0.04) 55%, transparent 75%)',
             }}
@@ -342,35 +342,35 @@ const Invoice = () => {
 
           {/* Inner Vibrant Metallic Gold Frame */}
           <div
-            className="relative rounded-[13px] px-4 py-5"
+            className="relative rounded-[13px] px-3.5 py-4"
             style={{
               border: '1.5px solid #f2c43d',
               boxShadow: '0 0 10px rgba(242, 196, 61, 0.24), inset 0 0 8px rgba(242, 196, 61, 0.08)',
             }}
           >
             {/* Header Logo */}
-            <div className="flex justify-center mb-1">
+            <div className="flex justify-center -mt-1 mb-0">
               <img
                 src="/receipt-logo.png"
                 alt="Hamdan Traders"
-                className="w-[256px] h-auto object-contain select-none"
+                className="w-[295px] max-w-full h-auto object-contain select-none"
               />
             </div>
 
             <GoldDivider />
 
             {/* Contact Line with small gold icons & vertical divider */}
-            <div className="flex items-center justify-center gap-3 text-[12.5px] font-semibold tracking-wide text-gray-100 py-0.5">
+            <div className="flex items-center justify-center gap-2.5 text-[11.5px] font-semibold tracking-wide text-gray-100 py-0.5">
               <span className="inline-flex items-center gap-1.5">
-                <FaPhoneAlt className="w-3 h-3 shrink-0" style={{ color: '#e8be4f' }} />
+                <FaPhoneAlt className="w-2.5 h-2.5 shrink-0" style={{ color: '#e8be4f' }} />
                 <span>0300-2970372</span>
               </span>
               <span
-                className="w-px h-3.5 shrink-0"
+                className="w-px h-3 shrink-0"
                 style={{ backgroundColor: 'rgba(212, 175, 55, 0.45)' }}
               />
               <span className="inline-flex items-center gap-1.5">
-                <FaTruck className="w-3.5 h-3.5 shrink-0" style={{ color: '#e8be4f' }} />
+                <FaTruck className="w-3 h-3 shrink-0" style={{ color: '#e8be4f' }} />
                 <span>Delivery Available</span>
               </span>
             </div>
@@ -378,43 +378,43 @@ const Invoice = () => {
             <GoldDivider />
 
             {/* Metadata Rows */}
-            <div className="space-y-2 text-[14px] my-3">
+            <div className="space-y-1.5 text-[12.5px] my-2.5">
               <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Invoice #</span>
+                <span className="w-24 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Invoice #</span>
                 <span className="font-medium text-gray-100">{invoiceNumber}</span>
               </div>
               <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Date</span>
+                <span className="w-24 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Date</span>
                 <span className="font-medium text-gray-100">{format(new Date(data.date), 'dd/MM/yyyy')}</span>
               </div>
               <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Time</span>
+                <span className="w-24 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Time</span>
                 <span className="font-medium text-gray-100">{format(new Date(data.date), 'hh:mm a')}</span>
               </div>
               {isSale && data.category && (
                 <div className="flex items-start">
-                  <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Category</span>
+                  <span className="w-24 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Category</span>
                   <span className="font-bold text-white">{data.category}</span>
                 </div>
               )}
               {partyName && (
                 <>
                   <div className="flex items-start">
-                    <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>
+                    <span className="w-24 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>
                       {isSale ? 'Customer' : 'Supplier'}
                     </span>
                     <span className="font-medium text-gray-100 break-words">{partyName}</span>
                   </div>
                   {partyPhone && (
                     <div className="flex items-start">
-                      <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Phone</span>
+                      <span className="w-24 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Phone</span>
                       <span className="font-medium text-gray-100">{partyPhone}</span>
                     </div>
                   )}
                   {partyAddress && (
                     <div className="flex items-start">
-                      <span className="w-26 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Address</span>
-                      <span className="font-medium text-gray-200 text-[13px] break-words">{partyAddress}</span>
+                      <span className="w-24 shrink-0 font-semibold" style={{ color: '#e5bc4f' }}>Address</span>
+                      <span className="font-medium text-gray-200 text-[11.5px] break-words">{partyAddress}</span>
                     </div>
                   )}
                 </>
@@ -424,29 +424,29 @@ const Invoice = () => {
             <GoldDivider />
 
             {/* Borderless Luxury Items Table */}
-            <table className="w-full border-collapse text-gray-100 my-3" style={{ tableLayout: 'fixed' }}>
+            <table className="w-full border-collapse text-gray-100 my-2.5" style={{ tableLayout: 'fixed' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.34)' }}>
                   <th
-                    className="pb-2 text-left text-[11.5px] font-bold uppercase tracking-wider"
+                    className="pb-1.5 text-left text-[10.5px] font-bold uppercase tracking-wider"
                     style={{ width: '44%', color: '#e5bc4f' }}
                   >
                     Item
                   </th>
                   <th
-                    className="pb-2 text-center text-[11.5px] font-bold uppercase tracking-wider"
+                    className="pb-1.5 text-center text-[10.5px] font-bold uppercase tracking-wider"
                     style={{ width: '16%', color: '#e5bc4f' }}
                   >
                     Rate
                   </th>
                   <th
-                    className="pb-2 text-center text-[11.5px] font-bold uppercase tracking-wider"
+                    className="pb-1.5 text-center text-[10.5px] font-bold uppercase tracking-wider"
                     style={{ width: '14%', color: '#e5bc4f' }}
                   >
                     Qty
                   </th>
                   <th
-                    className="pb-2 text-right text-[11.5px] font-bold uppercase tracking-wider"
+                    className="pb-1.5 text-right text-[10.5px] font-bold uppercase tracking-wider"
                     style={{ width: '26%', color: '#e5bc4f' }}
                   >
                     Amount
@@ -462,16 +462,16 @@ const Invoice = () => {
                       key={index}
                       style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.18)' }}
                     >
-                      <td className="py-2.5 pr-1 text-left text-[14px] font-semibold text-white break-words align-top">
+                      <td className="py-2 pr-1 text-left text-[12.5px] font-semibold text-white break-words align-top">
                         {item.productId?.name || 'Unknown Product'}
                       </td>
-                      <td className="py-2.5 text-center text-[13.5px] text-gray-100 align-top">
+                      <td className="py-2 text-center text-[12px] text-gray-100 align-top">
                         {Number(price || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 text-center text-[13.5px] text-gray-100 align-top">
+                      <td className="py-2 text-center text-[12px] text-gray-100 align-top">
                         {item.quantity}
                       </td>
-                      <td className="py-2.5 text-right text-[14px] font-semibold text-gray-100 align-top whitespace-nowrap">
+                      <td className="py-2 text-right text-[12.5px] font-semibold text-gray-100 align-top whitespace-nowrap">
                         Rs. {Number(total || 0).toLocaleString()}
                       </td>
                     </tr>
@@ -481,7 +481,7 @@ const Invoice = () => {
             </table>
 
             {/* Summary Rows */}
-            <div className="space-y-1.5 text-[14px] mt-3 mb-4">
+            <div className="space-y-1 text-[12.5px] mt-2.5 mb-3.5">
               <div className="flex justify-between items-center text-gray-300">
                 <span>Subtotal</span>
                 <span className="font-semibold text-gray-100">Rs. {Number(data.subtotal || 0).toLocaleString()}</span>
@@ -504,7 +504,7 @@ const Invoice = () => {
 
             {/* Highlighted TOTAL Metallic Gold Foil Bar */}
             <div
-              className="rounded-[10px] px-4 py-3 flex items-center mb-5"
+              className="rounded-[10px] px-3.5 py-2.5 flex items-center mb-4"
               style={{
                 background: 'linear-gradient(90deg, #fae08c 0%, #e5b73b 28%, #f8db7a 50%, #d4a124 76%, #ecc352 100%)',
                 color: '#111111',
@@ -512,13 +512,13 @@ const Invoice = () => {
                 boxShadow: '0 0 18px rgba(232, 188, 74, 0.25)',
               }}
             >
-              <span className="text-[12.5px] font-bold uppercase tracking-[0.2em]">TOTAL</span>
+              <span className="text-[11.5px] font-bold uppercase tracking-[0.2em]">TOTAL</span>
               <span
-                className="w-px h-6 mx-4 shrink-0"
+                className="w-px h-5 mx-3.5 shrink-0"
                 style={{ backgroundColor: 'rgba(17, 17, 17, 0.6)' }}
               />
               <span
-                className="ml-auto text-[22px] font-bold leading-none"
+                className="ml-auto text-[19px] font-bold leading-none"
                 style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
               >
                 Rs. {Number(data.grandTotal || 0).toLocaleString()}
@@ -526,9 +526,9 @@ const Invoice = () => {
             </div>
 
             {/* Status Pill */}
-            <div className="flex justify-center mb-5">
+            <div className="flex justify-center mb-4">
               <span
-                className="px-5 py-1 rounded-full text-[11.5px] font-bold uppercase tracking-[0.2em] border"
+                className="px-4 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-[0.2em] border"
                 style={statusStyle}
               >
                 {statusUpper}
@@ -540,17 +540,17 @@ const Invoice = () => {
               className="text-center space-y-1 pb-1"
               style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
             >
-              <p className="text-[14px] font-bold italic" style={{ color: '#edd07a' }}>
+              <p className="text-[12.5px] font-bold italic" style={{ color: '#edd07a' }}>
                 Behtareen Taste, Hamesha Aapke Sath!
               </p>
-              <div className="flex items-center justify-center gap-2.5 px-1">
+              <div className="flex items-center justify-center gap-2 px-1">
                 <div
                   className="flex-1 h-px"
                   style={{
                     background: 'linear-gradient(90deg, rgba(212,175,55,0.04) 0%, rgba(212,175,55,0.5) 100%)',
                   }}
                 />
-                <p className="text-[12.5px] text-gray-200 shrink-0">
+                <p className="text-[11.5px] text-gray-200 shrink-0">
                   Thank you for your business.
                 </p>
                 <div
