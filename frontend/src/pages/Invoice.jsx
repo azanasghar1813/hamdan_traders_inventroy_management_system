@@ -1,34 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { FiPrinter, FiArrowLeft, FiShare2, FiEdit2, FiCopy, FiCheck, FiX, FiDownload } from 'react-icons/fi';
-import { FaWhatsapp, FaPhoneAlt, FaTruck } from 'react-icons/fa';
+import { FaWhatsapp } from 'react-icons/fa';
 import { format } from 'date-fns';
 import { preloadReceiptLogo, renderReceiptPngBlob } from '../utils/receiptCanvas';
-
-const GoldDivider = () => (
-  <div className="flex items-center justify-center my-3.5 px-1">
-    <div
-      className="flex-1 h-px"
-      style={{
-        background: 'linear-gradient(90deg, rgba(212,181,126,0.04) 0%, rgba(212,181,126,0.5) 55%, rgba(245,220,120,0.9) 100%)',
-      }}
-    />
-    <div
-      className="mx-3 w-2 h-2 rotate-45 shrink-0"
-      style={{
-        backgroundColor: '#F5DC78',
-        boxShadow: '0 0 7px rgba(245, 220, 120, 0.7)',
-      }}
-    />
-    <div
-      className="flex-1 h-px"
-      style={{
-        background: 'linear-gradient(90deg, rgba(245,220,120,0.9) 0%, rgba(212,181,126,0.5) 45%, rgba(212,181,126,0.04) 100%)',
-      }}
-    />
-  </div>
-);
 
 const Invoice = () => {
   const { id } = useParams();
@@ -295,14 +271,6 @@ const Invoice = () => {
     window.open(waUrl, '_blank');
   };
 
-  const statusUpper = data.status === 'PAID' ? 'PAID' : data.status === 'PARTIAL' ? 'PARTIAL' : 'UNPAID';
-  const statusStyle =
-    statusUpper === 'PAID'
-      ? { color: '#4ade80', borderColor: 'rgba(74, 222, 128, 0.78)', backgroundColor: 'rgba(34, 197, 94, 0.1)' }
-      : statusUpper === 'PARTIAL'
-      ? { color: '#F5DC78', borderColor: 'rgba(245, 220, 120, 0.78)', backgroundColor: 'rgba(237, 185, 73, 0.1)' }
-      : { color: '#FB4B4D', borderColor: '#FB4B4D', backgroundColor: 'rgba(251, 75, 77, 0.08)' };
-
   return (
     <div className="max-w-md mx-auto mb-10 print:mb-0 print:max-w-none print:w-full">
       {/* Controls Bar (Hidden during print) */}
@@ -367,297 +335,6 @@ const Invoice = () => {
           </p>
         </div>
       )}
-      {/* Keep old fallback JSX removed from screen so layout never jumps/scatters */}
-      {false && (
-      <div className="overflow-x-auto w-full pb-6 print:hidden">
-        <div
-          className="mx-auto rounded-[18px] p-1.5 shadow-2xl relative overflow-hidden"
-          style={{
-            width: '100%',
-            maxWidth: '435px',
-            background: 'linear-gradient(180deg, #060606 0%, #0F0F0F 45%, #080808 85%, #040406 100%)',
-            border: '1.4px solid #D4B57E',
-            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          }}
-        >
-          {/* Ambient warm gold glow behind logo */}
-          <div
-            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-80 h-64 rounded-full"
-            style={{
-              background: 'radial-gradient(circle, rgba(245, 220, 120, 0.12) 0%, rgba(212, 181, 126, 0.03) 55%, transparent 75%)',
-            }}
-          />
-
-          {/* Inner Champagne Metallic Gold Frame */}
-          <div
-            className="relative rounded-[13px] px-4 py-4"
-            style={{
-              border: '1.1px solid #BC9B66',
-              boxShadow: '0 0 8px rgba(212, 181, 126, 0.2)',
-            }}
-          >
-            {/* Header Logo */}
-            <div className="flex justify-center -mt-1 mb-0">
-              <img
-                src="/receipt-logo.png"
-                alt="Hamdan Traders"
-                className="w-[335px] max-w-full h-auto object-contain select-none"
-              />
-            </div>
-
-            <GoldDivider />
-
-            {/* Contact Line with small gold icons & vertical divider */}
-            <div className="flex items-center justify-center gap-3 text-[13.5px] font-semibold tracking-wide text-gray-100 py-0.5">
-              <span className="inline-flex items-center gap-1.5">
-                <FaPhoneAlt className="w-3 h-3 shrink-0" style={{ color: '#E8BE5E' }} />
-                <span>0300-2970372</span>
-              </span>
-              <span
-                className="w-px h-3.5 shrink-0"
-                style={{ backgroundColor: 'rgba(212, 181, 126, 0.5)' }}
-              />
-              <span className="inline-flex items-center gap-1.5">
-                <FaTruck className="w-3.5 h-3.5 shrink-0" style={{ color: '#E8BE5E' }} />
-                <span>Delivery Available</span>
-              </span>
-            </div>
-
-            <GoldDivider />
-
-            {/* Metadata Rows */}
-            <div className="space-y-2 text-[14.5px] my-3">
-              <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Invoice #</span>
-                <span className="font-medium text-gray-100">{invoiceNumber}</span>
-              </div>
-              <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Date</span>
-                <span className="font-medium text-gray-100">{format(new Date(data.date), 'dd/MM/yyyy')}</span>
-              </div>
-              <div className="flex items-start">
-                <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Time</span>
-                <span className="font-medium text-gray-100">{format(new Date(data.date), 'hh:mm a')}</span>
-              </div>
-              {isSale && data.category && (
-                <div className="flex items-start">
-                  <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Category</span>
-                  <span className="font-bold text-white">{data.category}</span>
-                </div>
-              )}
-              {partyName && (
-                <>
-                  <div className="flex items-start">
-                    <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>
-                      {isSale ? 'Customer' : 'Supplier'}
-                    </span>
-                    <span className="font-medium text-gray-100 break-words">{partyName}</span>
-                  </div>
-                  {partyPhone && (
-                    <div className="flex items-start">
-                      <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Phone</span>
-                      <span className="font-medium text-gray-100">{partyPhone}</span>
-                    </div>
-                  )}
-                  {partyAddress && (
-                    <div className="flex items-start">
-                      <span className="w-26 shrink-0 font-semibold" style={{ color: '#F4E1B9' }}>Address</span>
-                      <span className="font-medium text-gray-200 text-[13px] break-words">{partyAddress}</span>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-
-            <GoldDivider />
-
-            {/* Borderless Luxury Items Table */}
-            <table className="w-full border-collapse text-gray-100 my-3" style={{ tableLayout: 'fixed' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid rgba(212, 181, 126, 0.36)' }}>
-                  <th
-                    className="pb-2 text-left text-[12px] font-bold uppercase tracking-wider"
-                    style={{ width: '44%', color: '#F4E1B9' }}
-                  >
-                    Item
-                  </th>
-                  <th
-                    className="pb-2 text-center text-[12px] font-bold uppercase tracking-wider"
-                    style={{ width: '16%', color: '#F4E1B9' }}
-                  >
-                    Rate
-                  </th>
-                  <th
-                    className="pb-2 text-center text-[12px] font-bold uppercase tracking-wider"
-                    style={{ width: '14%', color: '#F4E1B9' }}
-                  >
-                    Qty
-                  </th>
-                  <th
-                    className="pb-2 text-right text-[12px] font-bold uppercase tracking-wider"
-                    style={{ width: '26%', color: '#F4E1B9' }}
-                  >
-                    Amount
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((item, index) => {
-                  const price = isSale ? item.price : item.cost;
-                  const total = (price || 0) * item.quantity;
-                  return (
-                    <tr
-                      key={index}
-                      style={{ borderBottom: '1px solid rgba(212, 181, 126, 0.2)' }}
-                    >
-                      <td className="py-2.5 pr-1 text-left text-[14.5px] font-semibold text-white break-words align-top">
-                        {item.productId?.name || 'Unknown Product'}
-                      </td>
-                      <td className="py-2.5 text-center text-[14px] text-gray-100 align-top">
-                        {Number(price || 0).toLocaleString()}
-                      </td>
-                      <td className="py-2.5 text-center text-[14px] text-gray-100 align-top">
-                        {item.quantity}
-                      </td>
-                      <td className="py-2.5 text-right text-[14.5px] font-semibold text-gray-100 align-top whitespace-nowrap">
-                        Rs. {Number(total || 0).toLocaleString()}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-
-            {/* Summary Rows */}
-            <div className="space-y-1.5 text-[14.5px] mt-3 mb-4">
-              <div className="flex justify-between items-center text-gray-300">
-                <span>Subtotal</span>
-                <span className="font-semibold text-gray-100">Rs. {Number(data.subtotal || 0).toLocaleString()}</span>
-              </div>
-              {data.discount > 0 && (
-                <div className="flex justify-between items-center text-gray-300">
-                  <span>Discount</span>
-                  <span className="font-semibold text-gray-100">- Rs. {Number(data.discount || 0).toLocaleString()}</span>
-                </div>
-              )}
-              <div className="flex justify-between items-center text-gray-300">
-                <span>Paid</span>
-                <span className="font-semibold text-gray-100">Rs. {Number(data.paid || 0).toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between items-center font-bold" style={{ color: '#F7DEBF' }}>
-                <span>Balance</span>
-                <span>Rs. {Number(data.remaining || 0).toLocaleString()}</span>
-              </div>
-            </div>
-
-            {/* Highlighted TOTAL Metallic Gold Bar */}
-            <div
-              className="rounded-[10px] px-4 py-3 flex items-center mb-5"
-              style={{
-                background: 'linear-gradient(180deg, #EDB949 0%, #E8B341 28%, #E3AB3A 55%, #DFA635 80%, #D99D2B 100%)',
-                color: '#0C0100',
-                border: '1px solid rgba(245, 220, 120, 0.45)',
-                boxShadow: '0 0 14px rgba(237, 185, 73, 0.24)',
-              }}
-            >
-              <span className="text-[13px] font-bold uppercase tracking-[0.2em]">TOTAL</span>
-              <span
-                className="w-px h-6 mx-4 shrink-0"
-                style={{ backgroundColor: 'rgba(12, 1, 0, 0.65)' }}
-              />
-              <span
-                className="ml-auto text-[23px] font-bold leading-none"
-                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-              >
-                Rs. {Number(data.grandTotal || 0).toLocaleString()}
-              </span>
-            </div>
-
-            {/* Status Pill */}
-            <div className="flex justify-center mb-5">
-              <span
-                className="px-5 py-1 rounded-full text-[12px] font-bold uppercase tracking-[0.2em] border"
-                style={statusStyle}
-              >
-                {statusUpper}
-              </span>
-            </div>
-
-            {/* Footer */}
-            <div
-              className="text-center space-y-1 pb-1"
-              style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-            >
-              <p className="text-[14.5px] font-bold italic" style={{ color: '#F1E5BD' }}>
-                Behtareen Taste, Hamesha Aapke Sath!
-              </p>
-              <div className="flex items-center justify-center gap-2.5 px-1">
-                <div
-                  className="flex-1 h-px"
-                  style={{
-                    background: 'linear-gradient(90deg, rgba(212,181,126,0.04) 0%, rgba(212,181,126,0.58) 100%)',
-                  }}
-                />
-                <p className="text-[13px] text-gray-200 shrink-0">
-                  Thank you for your business.
-                </p>
-                <div
-                  className="flex-1 h-px"
-                  style={{
-                    background: 'linear-gradient(90deg, rgba(212,181,126,0.58) 0%, rgba(212,181,126,0.04) 100%)',
-                  }}
-                />
-              </div>
-              <div
-                className="pt-2 flex justify-center items-start text-[11.5px] leading-tight"
-                style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
-              >
-                <span className="font-medium text-gray-400 mr-1">Powered By :</span>
-                <a
-                  href="https://azanasghar.me"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex flex-col items-center no-underline"
-                >
-                  <span className="text-[12px] font-bold text-gray-100 hover:text-amber-300 transition-colors">
-                    azanasghar.me
-                  </span>
-                  <svg
-                    viewBox="0 0 96 16"
-                    className="w-full h-[14px] -mt-0.5 overflow-visible"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <linearGradient id="goldCurvedArrow" x1="0" y1="0" x2="96" y2="0" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#c79c29" />
-                        <stop offset="50%" stopColor="#e2be47" />
-                        <stop offset="100%" stopColor="#facc15" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M 2 3 Q 48 16 93 4"
-                      stroke="url(#goldCurvedArrow)"
-                      strokeWidth="2.1"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M 88 1.5 L 93.5 4 L 90 9"
-                      stroke="#facc15"
-                      strokeWidth="2.1"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      )}
-
       {/* =================================================================== */}
       {/* 2. EXISTING BLACK & WHITE THERMAL RECEIPT (Print Only)              */}
       {/* =================================================================== */}
@@ -874,7 +551,7 @@ const Invoice = () => {
             {/* Modal Header */}
             <div className="px-4 py-3 bg-gray-900 text-white flex justify-between items-center">
               <div className="flex items-center gap-2">
-                <span className="text-base">🧾</span>
+                <span className="text-base">ðŸ§¾</span>
                 <span className="font-bold text-sm">Receipt Image Ready</span>
               </div>
               <button
@@ -889,7 +566,7 @@ const Invoice = () => {
 
             {/* iPhone Hint Banner */}
             <div className="bg-blue-50 px-4 py-2.5 border-b border-blue-100 text-xs text-blue-900 leading-snug">
-              <span className="font-bold">📱 iPhone Tip:</span> Press & hold the receipt image below to <strong>Share / Copy</strong> directly to WhatsApp, or use the buttons below!
+              <span className="font-bold">ðŸ“± iPhone Tip:</span> Press & hold the receipt image below to <strong>Share / Copy</strong> directly to WhatsApp, or use the buttons below!
             </div>
 
             {/* Receipt Image Preview Container */}
